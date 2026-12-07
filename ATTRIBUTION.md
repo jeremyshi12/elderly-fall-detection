@@ -4,7 +4,7 @@
 
 | Tool | How it was used |
 | --- | --- |
-| Claude Code (Anthropic) | Local shell/git/build work: generated the initial repository skeleton (directory structure, placeholder docs, `.gitignore`), set up the venv, downloaded the UR Fall sanity-check sequences, and wrote `src/extract_pose.py`. |
+| Claude Code (Anthropic) | Local shell/git/build work: generated the initial repository skeleton (directory structure, placeholder docs, `.gitignore`), set up the venv, downloaded the UR Fall sanity-check sequences, and wrote `src/extract_pose.py` and `models/download_pose_model.sh`. |
 | Muse | Planning, task commands, and review. |
 
 _TODO: Add every further use of AI tools, with what was generated and what was modified by hand._
@@ -18,6 +18,6 @@ _TODO: Add every further use of AI tools, with what was generated and what was m
 ## Libraries and Code
 
 - **MediaPipe** 1.3.0 (Google, Apache 2.0) — https://github.com/google-ai-edge/mediapipe — Pose Landmarker Tasks API.
-- **Pose Landmarker (Full) model**, `pose_landmarker_full.task` (float16, pretrained by Google) — https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker — downloaded at runtime, not committed.
+- **Pose Landmarker (Lite) model**, `pose_landmarker_lite.task` (float16, pretrained by Google) — https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker — downloaded via `models/download_pose_model.sh`, not committed.
 
 _TODO: Add further libraries, pretrained models, and any code adapted from external sources (with links)._

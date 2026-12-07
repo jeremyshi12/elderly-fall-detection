@@ -4,8 +4,12 @@
 """Extract MediaPipe Pose landmarks from a folder of frames or a video file.
 
 Writes one CSV row per (frame, landmark) for every frame where a pose is
-detected: frame_idx, landmark_id, x, y, z, visibility. x/y are normalized to
-[0, 1] by image width/height; z is relative depth with the hips as origin.
+detected: frame_idx, landmark_id, x, y, z, visibility, world_x, world_y, world_z.
+x/y are image-coordinate landmarks normalized to [0, 1] by image width/height;
+z is relative depth with the hips as origin. world_x/y/z are MediaPipe's world
+landmarks in meters, origin at the hip midpoint (blank if unavailable).
+Frame sequences run in VIDEO mode with increasing timestamps so the landmarker
+tracks the person across frames.
 Frames with no detected pose produce no rows, so gaps in frame_idx mark misses.
 frame_idx is 0-based in sorted filename order (UR Fall file -001.png is frame 0).
 
@@ -30,11 +34,11 @@ from mediapipe.tasks.python import vision
 
 MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
-    "pose_landmarker_full/float16/latest/pose_landmarker_full.task"
+    "pose_landmarker_lite/float16/latest/pose_landmarker_lite.task"
 )
-DEFAULT_MODEL = Path(__file__).resolve().parent.parent / "models" / "pose_landmarker_full.task"
+DEFAULT_MODEL = Path(__file__).resolve().parent.parent / "models" / "pose_landmarker_lite.task"
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp"}
-CSV_HEADER = ["frame_idx", "landmark_id", "x", "y", "z", "visibility"]
+CSV_HEADER = ["frame_idx", "landmark_id", "x", "y", "z", "visibility", "world_x", "world_y", "world_z"]
 
 
 def natural_key(path):
@@ -147,10 +151,15 @@ def main():
                 continue
             detected += 1
             landmarks = result.pose_landmarks[0]
-            rows = [
-                [frame_idx, lm_id, f"{lm.x:.6f}", f"{lm.y:.6f}", f"{lm.z:.6f}", f"{lm.visibility:.6f}"]
-                for lm_id, lm in enumerate(landmarks)
-            ]
+            world = result.pose_world_landmarks[0] if result.pose_world_landmarks else None
+            rows = []
+            for lm_id, lm in enumerate(landmarks):
+                wx = wy = wz = ""
+                if world:
+                    w = world[lm_id]
+                    wx, wy, wz = f"{w.x:.6f}", f"{w.y:.6f}", f"{w.z:.6f}"
+                rows.append([frame_idx, lm_id, f"{lm.x:.6f}", f"{lm.y:.6f}", f"{lm.z:.6f}",
+                             f"{lm.visibility:.6f}", wx, wy, wz])
             writer.writerows(rows)
             if sample_file and frame_idx < args.sample_frames:
                 sample_writer.writerows(rows)

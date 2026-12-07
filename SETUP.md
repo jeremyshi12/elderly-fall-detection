@@ -40,7 +40,12 @@ for f in fall-01-cam0-rgb adl-01-cam0-rgb; do
 done
 cd ../..
 
-# Extract pose (the model downloads to models/pose_landmarker_full.task on first run)
+# MediaPipe Pose Landmarker (Lite) model, ~5.5 MB, gitignored
+# (same as ./models/download_pose_model.sh)
+curl -sSL -o models/pose_landmarker_lite.task \
+  https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task
+
+# Extract pose (Tasks API PoseLandmarker, VIDEO mode, num_poses=1)
 .venv/bin/python src/extract_pose.py data/urfall/fall-01-cam0-rgb \
   --output data/pose/fall-01-cam0-rgb.csv \
   --summary results/pose_sanity_summary.json \
@@ -51,4 +56,4 @@ cd ../..
   --summary results/pose_sanity_summary.json
 ```
 
-`src/extract_pose.py` also accepts a video file instead of a frame folder. Full landmark CSVs go to `data/pose/` (gitignored). Only the summary, the overlay, and the 100-frame sample are committed to `results/`.
+`src/extract_pose.py` also accepts a video file instead of a frame folder. CSV columns: `frame_idx, landmark_id, x, y, z, visibility` (normalized image coordinates) plus `world_x, world_y, world_z` (world landmarks, meters). Full landmark CSVs go to `data/pose/` (gitignored). Only the summary, the overlay, and the 100-frame sample are committed to `results/`.
