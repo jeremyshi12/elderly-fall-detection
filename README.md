@@ -1,5 +1,7 @@
 # Elderly Fall Detection
 
+A machine learning system that detects falls among elderly people from video, so caregivers can be alerted quickly when someone falls.
+
 ## What it Does
 
 _TODO: One-paragraph summary of the project — what problem it solves, the approach, and the key result._

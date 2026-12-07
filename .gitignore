@@ -37,3 +37,9 @@ env/
 .DS_Store
 .vscode/
 .idea/
+
+# Exceptions: results and demo videos may be committed
+!results/*.csv
+!results/*.json
+!results/*.png
+!videos/*.mp4
