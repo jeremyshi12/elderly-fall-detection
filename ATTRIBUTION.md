@@ -4,15 +4,20 @@
 
 | Tool | How it was used |
 | --- | --- |
-| Claude Code (Anthropic) | Generated the initial repository skeleton (directory structure, placeholder docs, `.gitignore`). |
-| Muse | Agentic assistant used for project planning, generating shell/git commands, and reviewing work. |
+| Claude Code (Anthropic) | Local shell/git/build work: generated the initial repository skeleton (directory structure, placeholder docs, `.gitignore`), set up the venv, downloaded the UR Fall sanity-check sequences, and wrote `src/extract_pose.py`. |
+| Muse | Planning, task commands, and review. |
 
 _TODO: Add every further use of AI tools, with what was generated and what was modified by hand._
 
 ## Datasets
 
-_TODO: Dataset name, source URL, license, and citation._
+- **UR Fall Detection Dataset** (University of Rzeszów) — http://fenix.ur.edu.pl/~mkepski/ds/uf.html
+  - Used so far: `fall-01-cam0-rgb` and `adl-01-cam0-rgb` only (pose sanity check). Not redistributed in this repo; see the dataset page for usage terms.
+  - Citation: B. Kwolek and M. Kepski, "Human fall detection on embedded platform using depth maps and wireless accelerometer," *Computer Methods and Programs in Biomedicine*, vol. 117, no. 3, pp. 489–501, 2014.
 
 ## Libraries and Code
 
-_TODO: Third-party libraries, pretrained models, and any code adapted from external sources (with links)._
+- **MediaPipe** 1.3.0 (Google, Apache 2.0) — https://github.com/google-ai-edge/mediapipe — Pose Landmarker Tasks API.
+- **Pose Landmarker (Full) model**, `pose_landmarker_full.task` (float16, pretrained by Google) — https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker — downloaded at runtime, not committed.
+
+_TODO: Add further libraries, pretrained models, and any code adapted from external sources (with links)._

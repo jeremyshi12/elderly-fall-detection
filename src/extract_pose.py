@@ -1,0 +1,174 @@
+# AI attribution: This script was written with Claude Code (Anthropic), based on
+# task instructions from the project author. Reviewed and run by the author.
+# See ATTRIBUTION.md.
+"""Extract MediaPipe Pose landmarks from a folder of frames or a video file.
+
+Writes one CSV row per (frame, landmark) for every frame where a pose is
+detected: frame_idx, landmark_id, x, y, z, visibility. x/y are normalized to
+[0, 1] by image width/height; z is relative depth with the hips as origin.
+Frames with no detected pose produce no rows, so gaps in frame_idx mark misses.
+frame_idx is 0-based in sorted filename order (UR Fall file -001.png is frame 0).
+
+Example:
+    python src/extract_pose.py data/urfall/fall-01-cam0-rgb \
+        --output data/pose/fall-01-cam0-rgb.csv \
+        --summary results/pose_sanity_summary.json
+"""
+
+import argparse
+import csv
+import json
+import re
+import sys
+import urllib.request
+from pathlib import Path
+
+import cv2
+import mediapipe as mp
+from mediapipe.tasks.python import BaseOptions
+from mediapipe.tasks.python import vision
+
+MODEL_URL = (
+    "https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
+    "pose_landmarker_full/float16/latest/pose_landmarker_full.task"
+)
+DEFAULT_MODEL = Path(__file__).resolve().parent.parent / "models" / "pose_landmarker_full.task"
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp"}
+CSV_HEADER = ["frame_idx", "landmark_id", "x", "y", "z", "visibility"]
+
+
+def natural_key(path):
+    return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", path.name)]
+
+
+def iter_frames(source, fps):
+    """Yield (frame_idx, timestamp_ms, bgr_image) from a frame folder or video file."""
+    if source.is_dir():
+        files = sorted((p for p in source.iterdir() if p.suffix.lower() in IMAGE_EXTS), key=natural_key)
+        if not files:
+            sys.exit(f"No image frames found in {source}")
+        for i, path in enumerate(files):
+            image = cv2.imread(str(path))
+            if image is None:
+                sys.exit(f"Could not read frame {path}")
+            yield i, int(i * 1000 / fps), image
+    else:
+        cap = cv2.VideoCapture(str(source))
+        if not cap.isOpened():
+            sys.exit(f"Could not open video {source}")
+        video_fps = cap.get(cv2.CAP_PROP_FPS) or fps
+        i = 0
+        while True:
+            ok, image = cap.read()
+            if not ok:
+                break
+            yield i, int(i * 1000 / video_fps), image
+            i += 1
+        cap.release()
+
+
+def ensure_model(path):
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        print(f"Downloading pose model to {path}")
+        urllib.request.urlretrieve(MODEL_URL, path)
+    return path
+
+
+def draw_skeleton(image, landmarks):
+    h, w = image.shape[:2]
+    points = [(int(lm.x * w), int(lm.y * h)) for lm in landmarks]
+    for conn in vision.PoseLandmarksConnections.POSE_LANDMARKS:
+        cv2.line(image, points[conn.start], points[conn.end], (0, 255, 0), 2)
+    for p in points:
+        cv2.circle(image, p, 3, (0, 0, 255), -1)
+    return image
+
+
+def update_summary(path, name, total, detected, model):
+    """Merge this run's counts into a JSON summary keyed by sequence name."""
+    summary = json.loads(path.read_text()) if path.exists() else {"sequences": {}}
+    summary["sequences"][name] = {
+        "total_frames": total,
+        "frames_with_pose": detected,
+        "detection_rate_pct": round(100 * detected / total, 2) if total else 0.0,
+    }
+    seqs = summary["sequences"].values()
+    all_total = sum(s["total_frames"] for s in seqs)
+    all_detected = sum(s["frames_with_pose"] for s in seqs)
+    summary["overall"] = {
+        "total_frames": all_total,
+        "frames_with_pose": all_detected,
+        "detection_rate_pct": round(100 * all_detected / all_total, 2) if all_total else 0.0,
+    }
+    summary["mediapipe_version"] = mp.__version__
+    summary["model"] = model.name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(summary, indent=2) + "\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("input", type=Path, help="folder of image frames or a video file")
+    parser.add_argument("--output", type=Path, required=True, help="landmark CSV to write")
+    parser.add_argument("--model", type=Path, default=DEFAULT_MODEL, help="PoseLandmarker .task file")
+    parser.add_argument("--fps", type=float, default=30.0, help="frame rate for frame folders (UR Fall: 30)")
+    parser.add_argument("--summary", type=Path, help="JSON file to merge detection counts into")
+    parser.add_argument("--overlay", type=Path, help="PNG to save with the skeleton drawn on one frame")
+    parser.add_argument("--overlay-frame", type=int, help="frame_idx for --overlay (default: first detected)")
+    parser.add_argument("--sample-csv", type=Path, help="also write rows for the first --sample-frames frames here")
+    parser.add_argument("--sample-frames", type=int, default=100)
+    args = parser.parse_args()
+
+    options = vision.PoseLandmarkerOptions(
+        base_options=BaseOptions(model_asset_path=str(ensure_model(args.model))),
+        running_mode=vision.RunningMode.VIDEO,
+        num_poses=1,
+    )
+
+    total = detected = 0
+    overlay_saved = False
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    sample_file = None
+    if args.sample_csv:
+        args.sample_csv.parent.mkdir(parents=True, exist_ok=True)
+        sample_file = open(args.sample_csv, "w", newline="")
+        sample_writer = csv.writer(sample_file)
+        sample_writer.writerow(CSV_HEADER)
+
+    with vision.PoseLandmarker.create_from_options(options) as landmarker, open(args.output, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(CSV_HEADER)
+        for frame_idx, ts_ms, bgr in iter_frames(args.input, args.fps):
+            total += 1
+            rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+            result = landmarker.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), ts_ms)
+            if not result.pose_landmarks:
+                continue
+            detected += 1
+            landmarks = result.pose_landmarks[0]
+            rows = [
+                [frame_idx, lm_id, f"{lm.x:.6f}", f"{lm.y:.6f}", f"{lm.z:.6f}", f"{lm.visibility:.6f}"]
+                for lm_id, lm in enumerate(landmarks)
+            ]
+            writer.writerows(rows)
+            if sample_file and frame_idx < args.sample_frames:
+                sample_writer.writerows(rows)
+            if args.overlay and not overlay_saved and args.overlay_frame in (None, frame_idx):
+                args.overlay.parent.mkdir(parents=True, exist_ok=True)
+                cv2.imwrite(str(args.overlay), draw_skeleton(bgr.copy(), landmarks))
+                overlay_saved = True
+
+    if sample_file:
+        sample_file.close()
+    if args.overlay and not overlay_saved:
+        print(f"Warning: no pose detected on the requested overlay frame; {args.overlay} not written")
+    if args.summary:
+        update_summary(args.summary, args.input.stem, total, detected, args.model)
+
+    rate = 100 * detected / total if total else 0.0
+    print(f"{args.input.name}: {detected}/{total} frames with pose ({rate:.1f}%) -> {args.output}")
+
+
+if __name__ == "__main__":
+    main()
