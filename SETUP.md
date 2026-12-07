@@ -24,14 +24,14 @@ _TODO: Commands for training, evaluation, and launching the app in `app/`._
 
 ## Pose Sanity Check (MediaPipe on UR Fall)
 
-Tested with Python 3.11.6 and mediapipe 1.3.0 on macOS (Apple Silicon, arm64).
+Tested with Python 3.11.6, mediapipe 1.3.0 and opencv-contrib-python 5.1.0.95 on macOS (Apple Silicon, arm64). Use `opencv-contrib-python`, not `opencv-python`: mediapipe depends on the contrib build, and installing both breaks `import cv2`.
 
 Exact commands run, from the repo root:
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install mediapipe
+.venv/bin/python -m pip install -r requirements.txt
 
 # One fall and one ADL sequence from UR Fall (cam0 RGB frames, ~58 MB + ~69 MB)
 mkdir -p data/urfall && cd data/urfall
@@ -40,12 +40,12 @@ for f in fall-01-cam0-rgb adl-01-cam0-rgb; do
 done
 cd ../..
 
-# MediaPipe Pose Landmarker (Lite) model, ~5.5 MB, gitignored
-# (same as ./models/download_pose_model.sh)
-curl -sSL -o models/pose_landmarker_lite.task \
-  https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task
+# MediaPipe Pose Landmarker (Full) model, the default, ~9.4 MB, gitignored
+# (same as ./models/download_pose_model.sh; use `... lite` for the Lite model)
+curl -sSL -o models/pose_landmarker_full.task \
+  https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task
 
-# Extract pose (Tasks API PoseLandmarker, VIDEO mode, num_poses=1)
+# Extract pose (Tasks API PoseLandmarker, Full model, VIDEO mode, num_poses=1)
 .venv/bin/python src/extract_pose.py data/urfall/fall-01-cam0-rgb \
   --output data/pose/fall-01-cam0-rgb.csv \
   --summary results/pose_sanity_summary.json \
@@ -57,3 +57,5 @@ curl -sSL -o models/pose_landmarker_lite.task \
 ```
 
 `src/extract_pose.py` also accepts a video file instead of a frame folder. CSV columns: `frame_idx, landmark_id, x, y, z, visibility` (normalized image coordinates) plus `world_x, world_y, world_z` (world landmarks, meters). Full landmark CSVs go to `data/pose/` (gitignored). Only the summary, the overlay, and the 100-frame sample are committed to `results/`.
+
+To use the Lite model instead, download it with `./models/download_pose_model.sh lite` and add `--model models/pose_landmarker_lite.task`. Why Full is the default: [docs/pose_model_comparison.md](docs/pose_model_comparison.md).

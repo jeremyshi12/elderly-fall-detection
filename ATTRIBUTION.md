@@ -18,6 +18,9 @@ _TODO: Add every further use of AI tools, with what was generated and what was m
 ## Libraries and Code
 
 - **MediaPipe** 1.3.0 (Google, Apache 2.0) — https://github.com/google-ai-edge/mediapipe — Pose Landmarker Tasks API.
-- **Pose Landmarker (Lite) model**, `pose_landmarker_lite.task` (float16, pretrained by Google) — https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker — downloaded via `models/download_pose_model.sh`, not committed.
+- **Pose Landmarker models** (float16, pretrained by Google) — https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker — downloaded via `models/download_pose_model.sh`, not committed.
+  - **Full** (`pose_landmarker_full.task`): the default model.
+  - **Lite** (`pose_landmarker_lite.task`): optional via `--model`; used only for the comparison in `docs/pose_model_comparison.md`.
+- **OpenCV** (`opencv-contrib-python` 5.1.0.95, Apache 2.0) — https://opencv.org — frame/video I/O and drawing pose overlays only.
 
 _TODO: Add further libraries, pretrained models, and any code adapted from external sources (with links)._

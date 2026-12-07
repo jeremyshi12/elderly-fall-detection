@@ -32,11 +32,13 @@ import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions
 from mediapipe.tasks.python import vision
 
-MODEL_URL = (
-    "https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
-    "pose_landmarker_lite/float16/latest/pose_landmarker_lite.task"
-)
-DEFAULT_MODEL = Path(__file__).resolve().parent.parent / "models" / "pose_landmarker_lite.task"
+# Official Pose Landmarker models. Full is the default (better on the lying-down
+# phase of a fall, see docs/pose_model_comparison.md); Lite stays available via --model.
+MODEL_URLS = {
+    name: f"https://storage.googleapis.com/mediapipe-models/pose_landmarker/{name}/float16/latest/{name}.task"
+    for name in ("pose_landmarker_full", "pose_landmarker_lite")
+}
+DEFAULT_MODEL = Path(__file__).resolve().parent.parent / "models" / "pose_landmarker_full.task"
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".bmp"}
 CSV_HEADER = ["frame_idx", "landmark_id", "x", "y", "z", "visibility", "world_x", "world_y", "world_z"]
 
@@ -73,9 +75,11 @@ def iter_frames(source, fps):
 
 def ensure_model(path):
     if not path.exists():
+        if path.stem not in MODEL_URLS:
+            sys.exit(f"Model {path} not found and has no known download URL")
         path.parent.mkdir(parents=True, exist_ok=True)
         print(f"Downloading pose model to {path}")
-        urllib.request.urlretrieve(MODEL_URL, path)
+        urllib.request.urlretrieve(MODEL_URLS[path.stem], path)
     return path
 
 
