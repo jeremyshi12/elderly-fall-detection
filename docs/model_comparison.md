@@ -80,20 +80,37 @@ The two missingness features rank 12th and 13th (0.022 and 0.017).
 
 **Logistic regression (tuned, `C = 10`), standardized coefficients.** The largest are `bbox_aspect_max` +2.76 (toward fall), `hip_height_max` −2.60 (lower hips → fall), `missing_rate` −2.35, `longest_missing_run_s` +2.01, `bbox_aspect_mean` −1.77, `hip_vel_mean` +1.60 and `hip_vel_max_drop` −1.55. Several of these come in **correlated pairs with opposite signs** (missing rate vs longest missing run, mean vs max box aspect, mean vs max hip velocity). With weak regularization, the model balances one feature of a pair against the other, so read each pair's combined effect rather than one coefficient. The unpaired signals agree with the MLP: a wider body, lower hips and downward hip motion push toward fall.
 
-## Part F: UP-Fall External Check (PROVISIONAL, incomplete data)
+## Part F: UP-Fall External Check (complete: 187 / 187 trials)
 
-**What data was available:** only **42 of 187** UP-Fall trials were extracted when this ran (2026-12-08 02:10, before the 12:00 cutoff). Google Drive's per-file download quota blocks the rest, and `src/fetch_upfall.py` keeps retrying every 30 minutes. The 42 trials are activity 1 and 2 falls for all 17 subjects, activity 3 falls for 7 subjects, and a single ADL trial (S1, A9 picking up an object). So this checks **fall recall only**.
+**What data was available:** all 187 UP-Fall trials (Camera 1, trial 1; 17 subjects × 11 activities) were extracted by 2026-12-08 10:44, before the 12:00 cutoff. One trial, S5 A11 (laying), has no detected pose in any frame, so it has no windows. 186 windows with no usable pose are not scored. They are mostly laying (60) and walking (59), plus 67 from falls A2–A4.
 
-`models/best_model.joblib` (trained on UR Fall only; it never saw UP-Fall) is run on UP-Fall's 18-frame (~1 s) windows. Code: [`src/upfall_check.py`](../src/upfall_check.py); numbers: [`results/upfall_external_check.json`](../results/upfall_external_check.json).
+`models/best_model.joblib` (trained on UR Fall only; it never saw UP-Fall) is run on UP-Fall's 18-frame (~1 s) windows, capped at 20 per trial. Code: [`src/upfall_check.py`](../src/upfall_check.py); numbers: [`results/upfall_external_check.json`](../results/upfall_external_check.json).
 
-| UP-Fall subset (Camera 1, trial 1) | Trials | Windows | Predicted fall | Rate |
-| --- | --- | --- | --- | --- |
-| A1 falling forward using hands | 17 | 315 | 314 | 0.997 |
-| A2 falling forward using knees | 17 | 299 | 242 | 0.809 |
-| A3 falling backwards | 7 | 118 | 101 | 0.856 |
-| **All fall windows → fall recall** | **41** | **732** | **657** | **0.898** |
-| A9 picking up an object (ADL; should be *not* fall) | 1 | 19 | 17 | 0.895 |
+| UP-Fall, all subjects | Windows | Accuracy | Precision | **Recall (falls)** | F1 | ROC-AUC |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pooled | 3,385 (1,520 fall / 1,865 ADL) | 0.586 | 0.524 | **0.876** | 0.656 | 0.785 |
+| Per subject, mean ± std (17 held-out subjects) | ~199 each | 0.585 ± 0.056 | 0.520 ± 0.051 | 0.875 ± 0.144 | 0.649 ± 0.072 | 0.786 ± 0.108 |
 
-Fall recall per subject ranges from 0.528 (S10) to 1.000 (7 subjects: S2, S9, S13–S17). 28 windows with no detected pose were dropped.
+Confusion matrix [ADL, Fall]: [[653, 1212], [188, 1332]]. **The model calls 65% of ADL windows falls.**
 
-**Do not read 0.898 as good transfer.** The only ADL trial is called a fall in 17 of its 19 windows, so on UP-Fall's camera and room the model may simply call most windows falls. UP-Fall fall trials are also mostly lying on the floor after a fast drop: in S1 A1, which we inspected, about 3.5 s of standing is followed by about 6 s of lying. Lying is the phase this model handles well (lying-window recall 0.853 on UR Fall). A real external test needs the UP-Fall ADL trials; once extraction finishes or the cutoff passes, rerun `src/build_features.py --datasets upfall` and `src/upfall_check.py`. If extraction completes, report full metrics and leave-one-subject-out instead.
+**Per subject (leave-one-subject-out without retraining):** every UP-Fall subject is unseen by the model, so each row is a held-out subject. Fall recall ranges from 0.596 (S10) and 0.600 (S5) to 1.000 (S9, S14, S16). The ADL false-alarm rate is 0.57–0.72 for **every** subject, so the false alarms are not caused by a few unusual people. A LOSO experiment that *trains* on UP-Fall subjects would need retraining, which this step does not do.
+
+| UP-Fall activity | Windows | Called fall |
+| --- | --- | --- |
+| A1 falling forward using hands | 315 | 99.7% |
+| A2 falling forward using knees | 299 | 80.9% |
+| A3 falling backwards | 295 | 85.4% |
+| A4 falling sideward | 293 | 99.3% |
+| A5 falling sitting in empty chair | 318 | 73.3% |
+| A6 walking | 281 | 13.5% |
+| **A7 standing** | 340 | **99.1%** |
+| **A8 sitting** | 340 | **96.8%** |
+| A9 picking up an object | 304 | 81.3% |
+| A10 jumping | 340 | 1.2% |
+| **A11 laying** | 260 | **98.8%** |
+
+**Reading.**
+- **Falls transfer well:** recall 0.876, highest for forward and sideward falls (A1, A4, above 99%), lowest for falling into a chair (A5, 73%), the gentlest of the five.
+- **Standing and sitting still are the failure:** the model calls them falls 99% and 97% of the time. These windows are clearly upright (median hip height 0.55–0.57, box aspect 0.32–0.38), but they are almost motionless: median keypoint speed is 0.035–0.041 body lengths/s. UR Fall's ADL clips almost never contain a person holding still for a whole second: only 0.9% of its ADL training windows move that little (5th percentile 0.199). The model never learned that "still and upright" is normal, and stillness is what a person lying after a fall looks like. Walking (13.5%) and jumping (1.2%), which are full of motion, are rarely flagged.
+- **Laying (98.8%) is the expected hard negative:** in 2-D pose, lying down on purpose looks like the end of a fall (error-analysis patterns 5 and 6). The state machine and CLIP are meant to handle this case, but on its own the window model cannot.
+- **So UR Fall alone is not enough training data for a deployable model.** Its ADL clips lack long still periods. The fix is to train on UP-Fall ADL as well (for example, leave-one-subject-out training on UP-Fall plus UR Fall), which is beyond this frozen-model step.

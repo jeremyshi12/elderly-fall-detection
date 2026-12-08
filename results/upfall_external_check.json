@@ -1,62 +1,292 @@
 {
-  "status": "PROVISIONAL external check: 42/187 UP-Fall trials extracted as of 2026-12-08 02:11, before the 12:00 cutoff; extraction is blocked by Google Drive's download quota and retries every 30 min",
-  "model": "models/best_model.joblib (trained on UR Fall only; no UP-Fall data seen in training)",
+  "status": "COMPLETE: all 187/187 UP-Fall trials (Camera 1, trial 1) extracted, checked 2026-12-08 10:57",
+  "model": "models/best_model.joblib: tuned PyTorch MLP trained on UR Fall only; no UP-Fall data seen",
   "data": "UP-Fall Camera 1, trial 1, 18-frame windows (~1 s), stride 9, max 20 windows per trial",
-  "trials": 42,
+  "trials": 186,
   "subjects": 17,
-  "windows": 751,
-  "windows_dropped_nan": 28,
-  "fall_windows": 732,
-  "adl_windows": 19,
-  "fall_recall": 0.8975,
-  "fall_recall_per_subject": {
-    "1": 0.907,
-    "2": 1.0,
-    "3": 0.9211,
-    "4": 0.9762,
-    "5": 0.6949,
-    "6": 0.7778,
-    "7": 0.7069,
-    "8": 0.9828,
-    "9": 1.0,
-    "10": 0.5278,
-    "11": 0.9189,
-    "12": 0.975,
-    "13": 1.0,
-    "14": 1.0,
-    "15": 1.0,
-    "16": 1.0,
-    "17": 1.0
-  },
+  "windows_scored": 3385,
+  "windows_without_pose_not_scored": 186,
+  "fall_windows": 1520,
+  "adl_windows": 1865,
+  "fall_recall": 0.8763,
   "per_activity": {
-    "1": {
+    "1 falling forward using hands": {
       "label": "fall",
       "trials": 17,
       "windows": 315,
       "predicted_fall": 314,
       "rate_predicted_fall": 0.9968
     },
-    "2": {
+    "2 falling forward using knees": {
       "label": "fall",
       "trials": 17,
       "windows": 299,
       "predicted_fall": 242,
       "rate_predicted_fall": 0.8094
     },
-    "3": {
+    "3 falling backwards": {
       "label": "fall",
-      "trials": 7,
-      "windows": 118,
-      "predicted_fall": 101,
-      "rate_predicted_fall": 0.8559
+      "trials": 17,
+      "windows": 295,
+      "predicted_fall": 252,
+      "rate_predicted_fall": 0.8542
     },
-    "9": {
+    "4 falling sideward": {
+      "label": "fall",
+      "trials": 17,
+      "windows": 293,
+      "predicted_fall": 291,
+      "rate_predicted_fall": 0.9932
+    },
+    "5 falling sitting in empty chair": {
+      "label": "fall",
+      "trials": 17,
+      "windows": 318,
+      "predicted_fall": 233,
+      "rate_predicted_fall": 0.7327
+    },
+    "6 walking": {
       "label": "ADL",
-      "trials": 1,
-      "windows": 19,
-      "predicted_fall": 17,
-      "rate_predicted_fall": 0.8947
+      "trials": 17,
+      "windows": 281,
+      "predicted_fall": 38,
+      "rate_predicted_fall": 0.1352
+    },
+    "7 standing": {
+      "label": "ADL",
+      "trials": 17,
+      "windows": 340,
+      "predicted_fall": 337,
+      "rate_predicted_fall": 0.9912
+    },
+    "8 sitting": {
+      "label": "ADL",
+      "trials": 17,
+      "windows": 340,
+      "predicted_fall": 329,
+      "rate_predicted_fall": 0.9676
+    },
+    "9 picking up an object": {
+      "label": "ADL",
+      "trials": 17,
+      "windows": 304,
+      "predicted_fall": 247,
+      "rate_predicted_fall": 0.8125
+    },
+    "10 jumping": {
+      "label": "ADL",
+      "trials": 17,
+      "windows": 340,
+      "predicted_fall": 4,
+      "rate_predicted_fall": 0.0118
+    },
+    "11 laying": {
+      "label": "ADL",
+      "trials": 16,
+      "windows": 260,
+      "predicted_fall": 257,
+      "rate_predicted_fall": 0.9885
     }
   },
-  "note": "Only fall recall is meaningful here; the single ADL trial (S1 A9) is too small for precision, F1 or ROC-AUC."
+  "metrics": {
+    "accuracy": 0.5864,
+    "precision": 0.5236,
+    "recall": 0.8763,
+    "f1": 0.6555,
+    "roc_auc": 0.7848
+  },
+  "confusion_matrix": {
+    "labels": [
+      "ADL",
+      "Fall"
+    ],
+    "rows_true_cols_pred": [
+      [
+        653,
+        1212
+      ],
+      [
+        188,
+        1332
+      ]
+    ]
+  },
+  "per_subject_held_out": {
+    "1": {
+      "windows": 202,
+      "accuracy": 0.5891,
+      "precision": 0.5,
+      "recall": 0.9518,
+      "f1": 0.6556,
+      "roc_auc": 0.7966,
+      "adl_false_alarm_rate": 0.6639
+    },
+    "2": {
+      "windows": 203,
+      "accuracy": 0.6305,
+      "precision": 0.546,
+      "recall": 0.9889,
+      "f1": 0.7036,
+      "roc_auc": 0.8162,
+      "adl_false_alarm_rate": 0.6549
+    },
+    "3": {
+      "windows": 212,
+      "accuracy": 0.6321,
+      "precision": 0.5562,
+      "recall": 0.9691,
+      "f1": 0.7068,
+      "roc_auc": 0.9433,
+      "adl_false_alarm_rate": 0.6522
+    },
+    "4": {
+      "windows": 181,
+      "accuracy": 0.5746,
+      "precision": 0.4643,
+      "recall": 0.9701,
+      "f1": 0.628,
+      "roc_auc": 0.8671,
+      "adl_false_alarm_rate": 0.6579
+    },
+    "5": {
+      "windows": 179,
+      "accuracy": 0.4804,
+      "precision": 0.4636,
+      "recall": 0.6,
+      "f1": 0.5231,
+      "roc_auc": 0.6202,
+      "adl_false_alarm_rate": 0.6277
+    },
+    "6": {
+      "windows": 189,
+      "accuracy": 0.4921,
+      "precision": 0.416,
+      "recall": 0.6933,
+      "f1": 0.52,
+      "roc_auc": 0.6259,
+      "adl_false_alarm_rate": 0.6404
+    },
+    "7": {
+      "windows": 208,
+      "accuracy": 0.5529,
+      "precision": 0.5128,
+      "recall": 0.8247,
+      "f1": 0.6324,
+      "roc_auc": 0.7589,
+      "adl_false_alarm_rate": 0.6847
+    },
+    "8": {
+      "windows": 209,
+      "accuracy": 0.6316,
+      "precision": 0.5588,
+      "recall": 0.9794,
+      "f1": 0.7116,
+      "roc_auc": 0.8196,
+      "adl_false_alarm_rate": 0.6696
+    },
+    "9": {
+      "windows": 207,
+      "accuracy": 0.6135,
+      "precision": 0.5322,
+      "recall": 1.0,
+      "f1": 0.6947,
+      "roc_auc": 0.8539,
+      "adl_false_alarm_rate": 0.6897
+    },
+    "10": {
+      "windows": 203,
+      "accuracy": 0.4828,
+      "precision": 0.4344,
+      "recall": 0.5955,
+      "f1": 0.5024,
+      "roc_auc": 0.5642,
+      "adl_false_alarm_rate": 0.6053
+    },
+    "11": {
+      "windows": 193,
+      "accuracy": 0.5285,
+      "precision": 0.521,
+      "recall": 0.6458,
+      "f1": 0.5767,
+      "roc_auc": 0.6395,
+      "adl_false_alarm_rate": 0.5876
+    },
+    "12": {
+      "windows": 196,
+      "accuracy": 0.6531,
+      "precision": 0.6127,
+      "recall": 0.87,
+      "f1": 0.719,
+      "roc_auc": 0.8118,
+      "adl_false_alarm_rate": 0.5729
+    },
+    "13": {
+      "windows": 199,
+      "accuracy": 0.5879,
+      "precision": 0.5064,
+      "recall": 0.9405,
+      "f1": 0.6583,
+      "roc_auc": 0.7401,
+      "adl_false_alarm_rate": 0.6696
+    },
+    "14": {
+      "windows": 206,
+      "accuracy": 0.6456,
+      "precision": 0.5602,
+      "recall": 1.0,
+      "f1": 0.7181,
+      "roc_auc": 0.8915,
+      "adl_false_alarm_rate": 0.646
+    },
+    "15": {
+      "windows": 190,
+      "accuracy": 0.6316,
+      "precision": 0.5899,
+      "recall": 0.8632,
+      "f1": 0.7009,
+      "roc_auc": 0.8605,
+      "adl_false_alarm_rate": 0.6
+    },
+    "16": {
+      "windows": 200,
+      "accuracy": 0.625,
+      "precision": 0.5399,
+      "recall": 1.0,
+      "f1": 0.7012,
+      "roc_auc": 0.8759,
+      "adl_false_alarm_rate": 0.6696
+    },
+    "17": {
+      "windows": 208,
+      "accuracy": 0.5962,
+      "precision": 0.5257,
+      "recall": 0.9892,
+      "f1": 0.6866,
+      "roc_auc": 0.8749,
+      "adl_false_alarm_rate": 0.7217
+    }
+  },
+  "per_subject_mean_std": {
+    "accuracy": [
+      0.5851,
+      0.0563
+    ],
+    "precision": [
+      0.52,
+      0.051
+    ],
+    "recall": [
+      0.8754,
+      0.1443
+    ],
+    "f1": [
+      0.6494,
+      0.0723
+    ],
+    "roc_auc": [
+      0.7859,
+      0.1079
+    ]
+  },
+  "note": "Per-subject rows evaluate the frozen UR Fall model on each UP-Fall subject; every subject is unseen, so this is leave-one-subject-out evaluation without retraining. A LOSO experiment that trains on UP-Fall subjects would require retraining."
 }

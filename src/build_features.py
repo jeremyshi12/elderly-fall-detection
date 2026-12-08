@@ -67,8 +67,9 @@ def load_trial(csv_path, width, height):
     frames = pd.read_csv(csv_path.with_suffix(".frames.csv"))
     lm = pd.read_csv(csv_path, usecols=["frame_idx", "landmark_id", "x", "y"])
     xy = np.full((len(frames), N_LANDMARKS, 2), np.nan)
-    xy[lm["frame_idx"].to_numpy(), lm["landmark_id"].to_numpy(), 0] = lm["x"].to_numpy() * width
-    xy[lm["frame_idx"].to_numpy(), lm["landmark_id"].to_numpy(), 1] = lm["y"].to_numpy() * height
+    f, j = lm["frame_idx"].to_numpy(dtype=int), lm["landmark_id"].to_numpy(dtype=int)  # int even if no pose at all
+    xy[f, j, 0] = lm["x"].to_numpy() * width
+    xy[f, j, 1] = lm["y"].to_numpy() * height
     return xy, frames["timestamp_ms"].to_numpy() / 1000.0
 
 
@@ -184,7 +185,9 @@ def main():
     parser.add_argument("--stride", type=int, help="override stride in frames")
     args = parser.parse_args()
 
-    frames, summary = [], {}
+    frames = []
+    # merge into an existing summary so building one dataset keeps the other dataset's section
+    summary = json.loads(args.summary.read_text()) if args.summary.exists() else {}
     for dataset in args.datasets:
         cfg = dict(DATASETS[dataset])
         if args.window:

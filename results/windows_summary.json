@@ -85,5 +85,140 @@
       "fall-29-cam0-rgb": 5,
       "fall-30-cam0-rgb": 3
     }
+  },
+  "upfall": {
+    "window_frames": 18,
+    "stride_frames": 9,
+    "max_windows_per_trial": 20,
+    "n_trials": 187,
+    "n_windows": 3571,
+    "fall_windows": 1587,
+    "adl_windows": 1984,
+    "windows_with_any_nan_feature": 186,
+    "frames": 99290,
+    "frames_with_pose": 89126,
+    "fall_to_adl_window_ratio": 0.8,
+    "detection_rate_pct": 89.76,
+    "per_subject": {
+      "1": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 215,
+        "fall_windows": 96,
+        "detection_rate_pct": 94.49
+      },
+      "2": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 207,
+        "fall_windows": 90,
+        "detection_rate_pct": 94.67
+      },
+      "3": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 215,
+        "fall_windows": 97,
+        "detection_rate_pct": 94.69
+      },
+      "4": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 213,
+        "fall_windows": 95,
+        "detection_rate_pct": 90.0
+      },
+      "5": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 198,
+        "fall_windows": 99,
+        "detection_rate_pct": 74.57
+      },
+      "6": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 190,
+        "fall_windows": 75,
+        "detection_rate_pct": 97.22
+      },
+      "7": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 217,
+        "fall_windows": 97,
+        "detection_rate_pct": 91.89
+      },
+      "8": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 214,
+        "fall_windows": 97,
+        "detection_rate_pct": 95.65
+      },
+      "9": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 210,
+        "fall_windows": 91,
+        "detection_rate_pct": 94.95
+      },
+      "10": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 209,
+        "fall_windows": 92,
+        "detection_rate_pct": 93.38
+      },
+      "11": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 215,
+        "fall_windows": 96,
+        "detection_rate_pct": 77.97
+      },
+      "12": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 219,
+        "fall_windows": 100,
+        "detection_rate_pct": 76.84
+      },
+      "13": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 211,
+        "fall_windows": 93,
+        "detection_rate_pct": 92.0
+      },
+      "14": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 210,
+        "fall_windows": 93,
+        "detection_rate_pct": 95.99
+      },
+      "15": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 212,
+        "fall_windows": 95,
+        "detection_rate_pct": 75.79
+      },
+      "16": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 204,
+        "fall_windows": 88,
+        "detection_rate_pct": 94.94
+      },
+      "17": {
+        "trials": 11,
+        "fall_trials": 5,
+        "windows": 212,
+        "fall_windows": 93,
+        "detection_rate_pct": 93.66
+      }
+    }
   }
 }

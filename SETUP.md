@@ -71,9 +71,10 @@ Exact commands run, from the repo root (the Full pose model must already be in `
 .venv/bin/python src/fetch_urfall.py --workers 2
 
 # UP-Fall: Camera 1, trial 1, 187 trials (~51.7 GB streamed zip by zip; zips deleted after pose extraction)
-# Resumable; Drive-quota-blocked trials are retried every 30 min until --stop-at.
-# (The first run used --workers 3; it was restarted with these gentler settings after Drive's quota kicked in.)
-.venv/bin/python src/fetch_upfall.py --workers 1 --retry-workers 1 --retry-minutes 30 --stop-at 2026-12-08T12:00
+# Resumable; Drive-quota-blocked trials are retried every --retry-minutes until --stop-at.
+# Runs used: --workers 3 (01:32), then --workers 1 --retry-minutes 30 while Drive's quota blocked downloads,
+# then this command after the MiB size fix, which finished all 187 trials at 10:44.
+.venv/bin/python src/fetch_upfall.py --workers 3 --retry-workers 2 --retry-minutes 10 --stop-at 2026-12-08T12:00
 
 # Window features -> data/processed/windows.csv + results/windows_summary.json
 .venv/bin/python src/build_features.py --datasets urfall
@@ -106,8 +107,9 @@ curl -sSL -o data/urfall_meta/urfall-cam0-falls.csv https://fenix.ur.edu.pl/~mke
 .venv/bin/python src/error_analysis.py
 
 # Part F: UP-Fall external check on whatever UP-Fall trials are extracted
+# (adds an "upfall" section to results/windows_summary.json; the "urfall" section is kept)
 .venv/bin/python src/build_features.py --datasets upfall \
-  --output data/processed/windows_upfall.csv --summary data/processed/windows_upfall_summary.json
+  --output data/processed/windows_upfall.csv --summary results/windows_summary.json
 .venv/bin/python src/upfall_check.py
 ```
 
