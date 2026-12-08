@@ -5,8 +5,12 @@
 
 CLIP (HuggingFace transformers CLIPModel + CLIPProcessor, openai/clip-vit-base-patch32)
 scores one video frame against four fixed text prompts. It is used only as a
-verification layer: an alert from the state machine stands only if CLIP's top
-prompt on the final-watch frame is "a person lying on the floor".
+verification layer, and it may suppress an alert only on POSITIVE counter-evidence:
+the alert is vetoed if CLIP's top prompt on the final-watch frame is "a person
+lying on a bed" or "a person standing or walking indoors". A top prompt of "an
+empty room" means CLIP failed to see the person (small or at the frame edge), not
+that nobody fell, so the alert stands. A verification layer must never suppress
+an alert because it is uncertain.
 
 Running this file evaluates CLIP on the center frames of the window families
 documented in docs/error_analysis.md (false-positive patterns 4-6) and on true
@@ -36,7 +40,7 @@ FLOOR, BED, UPRIGHT, EMPTY = (
     "an empty room",
 )
 PROMPTS = [FLOOR, BED, UPRIGHT, EMPTY]
-CONFIRM_PROMPT = FLOOR  # an alert is confirmed only if this is CLIP's top prompt
+VETO_PROMPTS = (BED, UPRIGHT)  # positive counter-evidence; only these can suppress an alert
 WINDOW, CENTER = 30, 15  # UR Fall windows: 30 frames; center frame = start + 15
 
 # False-positive families from docs/error_analysis.md: {sequence: window indices}, and the
@@ -53,6 +57,11 @@ FP_FAMILIES = {
 def load_clip():
     torch.manual_seed(0)
     return CLIPModel.from_pretrained(MODEL_ID).eval(), CLIPProcessor.from_pretrained(MODEL_ID)
+
+
+def vetoes(verdict):
+    """True if CLIP's verdict is positive evidence against a fall (bed or upright); "empty room" never vetoes."""
+    return verdict["top"] in VETO_PROMPTS
 
 
 def frame_path(sequence, frame_idx):

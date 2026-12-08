@@ -55,11 +55,11 @@ Window predictions are the tuned MLP's **out-of-fold** predictions from Step 3C:
 | --- | --- | --- | --- | --- |
 | Naive: every fall window is an alert | 29 | **27** | 93 | 0.2 s (10 clips alert *before* the fall starts) |
 | State machine | 27 | **7** | 7 | 10.2 s (9.1–11.4) |
-| State machine + CLIP | 16 | **1** | 1 | 10.2 s (9.4–11.0) |
+| State machine + CLIP veto (counter-evidence only) | 27 | **5** | 5 | 10.2 s (9.1–11.4) |
 
 Fall onset is the first frame that UR Fall's own annotation marks as "falling"; it is used only for timing.
 
-**Headline: ADL clips with a false alert fall from 27 to 7 with the state machine** (−74%), and total false alerts from 93 to 7, at a cost of 2 fall clips (29 → 27). The delay of about 10 s is by design: the watch waits to confirm that the person stays down.
+**Headline: ADL clips with a false alert fall from 27 to 7 with the state machine** (−74%), and to **5 with the CLIP veto**. Total false alerts drop from 93 to 5. The cost is 2 fall clips (29 → 27), all from the state machine; CLIP loses no falls. The delay of about 10 s is by design: the watch waits to confirm that the person stays down.
 
 - **Naive is too eager:** 10 of its 29 detected falls alert *before* the fall begins (as early as 2.4 s before), because pre-fall walking windows are sometimes called falls (error-analysis pattern 1).
 - **Falls the state machine misses:**
@@ -93,26 +93,36 @@ Two limits:
 - **Mid-fall frames do not look like a person on the floor** (14%), so CLIP must check the *end* of the watch, not the candidate frame. The rule below does exactly that.
 - **Deliberate floor-getting is truly a person on the floor**, so CLIP agrees with the false alarm (6/10). Only the motion can separate it from a fall.
 
-### Combined Rule
+### Combined Rule: Veto Only on Positive Counter-Evidence
 
-A state-machine ALERT stands only if CLIP's top prompt on the **final-watch frame** is "a person lying on the floor". The final-watch frame is the center frame of the window that decided the alert, or the clip's last frame when the watch ran past the end of the clip (every UR Fall alert).
+**Design principle: a verification layer may suppress an alert only on positive counter-evidence, never on uncertainty.** A missed fall can leave someone on the floor for hours, while a false alert costs a caregiver a check. A verifier that cannot see the scene clearly must stay silent, not cancel the alarm.
 
-The rule removes 6 of the 7 ADL alerts (7 → 1 clips) but also **11 of the 27 true fall alerts** (27 → 16). We looked at every final-watch frame:
+**Rule:** a state-machine ALERT is vetoed only if CLIP's top prompt on the **final-watch frame** is **"a person lying on a bed"** or **"a person standing or walking indoors"**. If the top prompt is "a person lying on the floor" or **"an empty room"**, the alert stands: "an empty room" means CLIP failed to see the person, not that nobody fell.
 
-| Alert vetoed by CLIP | Count | What the frame shows | CLIP's top prompt | Veto correct? |
+The final-watch frame is the center frame of the window that decided the alert, or the clip's last frame when the watch ran past the end of the clip (every UR Fall alert). Code: `VETO_PROMPTS` and `vetoes()` in `src/clip_verify.py`.
+
+**Result:** CLIP vetoes 2 of the 7 ADL alerts and **0 of the 27 true-fall alerts**. ADL clips with a false alert go from 7 to **5**, and fall clips detected stay at **27 / 30**.
+
+| Alert | Final-watch frame shows | CLIP top prompt | Outcome |
+| --- | --- | --- | --- |
+| `adl-37` | lying on a bed | lying on a bed | **vetoed, correctly** |
+| `adl-04` | standing, adjusting a picture | standing or walking | **vetoed, correctly** |
+| `adl-07`, `adl-25`, `adl-29` | person sitting still on a chair, small in the frame | an empty room | false alert stays |
+| `adl-11` | person lying on a low bed | an empty room | false alert stays |
+| `adl-10` | person lying on a low bed | lying on the floor | false alert stays |
+| 27 true falls | person on the floor (11 of them small, at or cut off by the bottom edge) | lying on the floor (16), an empty room (11) | **all kept** |
+
+### Ablation of the Veto Rule: Requiring "Lying on the Floor"
+
+The first version of the rule let an alert stand only if CLIP's top prompt was "a person lying on the floor", so it also vetoed on **"an empty room"**:
+
+| CLIP rule | Fall clips with an alert (of 30) | ADL clips with a false alert (of 40) | Total false alerts | Alerts vetoed (fall / ADL) |
 | --- | --- | --- | --- | --- |
-| True falls | 11 | person clearly lying on the floor, small, at or cut off by the bottom edge of the frame | an empty room | **No** |
-| `adl-37` | 1 | lying on a bed | lying on a bed | **Yes** |
-| `adl-04` | 1 | standing, adjusting a picture | standing or walking | **Yes** |
-| `adl-07`, `adl-25`, `adl-29` | 3 | person sitting still on a chair, small in the frame | an empty room | right outcome, wrong reason |
-| `adl-11` | 1 | person lying on a low bed | an empty room | right outcome, wrong reason |
-| **Kept:** `adl-10` | 1 | person lying on a low bed | lying on the floor | No (false alert stays) |
+| Floor required (vetoes on uncertainty) | 16 | 1 | 1 | **11** / 6 |
+| **Counter-evidence only (current)** | **27** | 5 | 5 | **0** / 2 |
 
-**So most of the CLIP improvement is CLIP failing to see small people, not CLIP verifying the scene.** At 224 × 224 input with 32-pixel patches, a person lying at the bottom edge of a 640 × 480 room view covers only a few patches, and "an empty room" wins. That same blindness removes 4 ADL alerts and 11 real falls. CLIP correctly recognises the scene in only 2 vetoes (bed and standing).
+The floor-required rule looked better on ADL (1 clip vs 5), but **15 of its 17 vetoes were CLIP saying "an empty room" about a person it could not see**: 11 real falls, plus 4 ADL clips (`adl-07`, `adl-11`, `adl-25`, `adl-29`) where it removed the right alert for the wrong reason. At 224 × 224 input with 32-pixel patches, a person lying at the bottom edge of a 640 × 480 room view covers only a few patches, and "an empty room" wins. Treating that blindness as evidence traded 11 missed falls for 4 fewer false alerts, the wrong trade for a fall detector. Only 2 vetoes (bed, standing) were CLIP actually recognising the scene, and those are exactly the vetoes the current rule keeps.
 
-**Sensitivity check (not the specified rule):** vetoing only on *positive counter-evidence* (top prompt "lying on a bed" or "standing or walking indoors") keeps all **27** detected falls and cuts ADL false-alert clips from 7 to **5**. That is CLIP's real contribution on this data: two correct vetoes with no lost falls.
-
-**Next steps, not implemented:**
-- Crop the frame to the MediaPipe pose bounding box (plus margin) before CLIP, so the person fills the image.
-- Add a "a person sitting on a chair or couch" prompt, since sitting still is the most common remaining false alert.
-- Veto only on counter-evidence until CLIP can see small people reliably.
+**Future work (documented, not implemented):**
+- **Crop to the person:** crop the frame to the MediaPipe pose bounding box (plus margin) before CLIP, so the person fills the image and "an empty room" stops winning on small or edge-of-frame people.
+- **Sitting prompt:** add "a person sitting on a chair or couch", since sitting still is the most common remaining false alert (`adl-07`, `adl-25`, `adl-29`).

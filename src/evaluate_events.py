@@ -6,8 +6,12 @@
 Three alert rules on the same per-window predictions:
   naive              every fall window (p_fall >= 0.5) is an alert
   state_machine      alerts from src/alert_logic.py (candidate -> 10 s watch -> vote)
-  state_machine_clip a state-machine alert stands only if CLIP's top prompt on the
-                     final-watch frame is "a person lying on the floor" (src/clip_verify.py)
+  state_machine_clip a state-machine alert is vetoed only if CLIP's top prompt on the
+                     final-watch frame is positive counter-evidence ("lying on a bed" or
+                     "standing or walking indoors"); "an empty room" keeps the alert
+                     (src/clip_verify.py)
+An ablation row keeps the first rule (alert stands only if CLIP's top prompt is
+"a person lying on the floor"), which also vetoed on "an empty room".
 
 Window predictions are the tuned MLP's OUT-OF-FOLD predictions from Step 3C
 (results/winner_oof_predictions.csv): every window is scored by a model that never
@@ -28,7 +32,7 @@ import numpy as np
 import pandas as pd
 
 import alert_logic as al
-from clip_verify import BED, CENTER, CONFIRM_PROMPT, MODEL_ID, UPRIGHT, classify, frame_path
+from clip_verify import CENTER, FLOOR, MODEL_ID, VETO_PROMPTS, classify, frame_path, vetoes
 from error_analysis import load_phases
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -99,21 +103,24 @@ def main():
         times = [t for t, p in zip(tl["times"], tl["probs"]) if p is not None and p >= al.FALL_THRESHOLD]
         naive[seq] = {"label": tl["label"], "alert_times": times}
 
-    sm, smc, alert_log = {}, {}, []
+    sm, smc, floor_rule, alert_log = {}, {}, {}, []
     for seq, tl in tls.items():
         _, events = al.run(tl["probs"], tl["times"])
         alerts = [e for e in events if e.outcome == "alert"]
         sm[seq] = {"label": tl["label"], "alert_times": [e.end_time_s for e in alerts]}
         frames = [final_watch_frame(tl, e) for e in alerts]
         verdicts = classify([frame_path(seq, f) for f in frames]) if alerts else []
-        kept = [e for e, v in zip(alerts, verdicts) if v["top"] == CONFIRM_PROMPT]
-        smc[seq] = {"label": tl["label"], "alert_times": [e.end_time_s for e in kept]}
+        smc[seq] = {"label": tl["label"], "alert_times": [e.end_time_s for e, v in zip(alerts, verdicts)
+                                                          if not vetoes(v)]}
+        floor_rule[seq] = {"label": tl["label"], "alert_times": [e.end_time_s for e, v in zip(alerts, verdicts)
+                                                                 if v["top"] == FLOOR]}
         for e, f, v in zip(alerts, frames, verdicts):
             alert_log.append({"sequence": seq, "label": "fall" if tl["label"] else "ADL",
                               "candidate_time_s": e.candidate_time_s, "alert_time_s": e.end_time_s,
                               "extrapolated_past_clip_end": e.extrapolated, "vote": e.vote,
                               "final_watch_frame": f, "clip_top": v["top"],
-                              "clip_p_floor": v[CONFIRM_PROMPT], "kept_after_clip": v["top"] == CONFIRM_PROMPT})
+                              "clip_p_floor": v[FLOOR], "kept_after_clip": not vetoes(v),
+                              "kept_by_old_floor_rule": v["top"] == FLOOR})
 
     rows = {"naive": summarize(naive, onsets), "state_machine": summarize(sm, onsets),
             "state_machine_clip": summarize(smc, onsets)}
@@ -127,16 +134,13 @@ def main():
         "fall": sum(not a["kept_after_clip"] for a in alert_log if a["label"] == "fall"),
         "ADL": sum(not a["kept_after_clip"] for a in alert_log if a["label"] == "ADL")}
 
-    # Sensitivity check, NOT the specified rule: veto only on positive counter-evidence
-    # (CLIP's top prompt is "lying on a bed" or "standing or walking"), so an "empty room" verdict keeps the alert.
-    counter = {BED, UPRIGHT}
-    alt = {"rule": "keep a state-machine alert unless CLIP's top prompt is 'a person lying on a bed' or "
-                   "'a person standing or walking indoors' (sensitivity check, not the specified rule)",
-           "fall_sequences_detected": len({a["sequence"] for a in alert_log
-                                           if a["label"] == "fall" and a["clip_top"] not in counter}),
-           "adl_sequences_with_false_alert": len({a["sequence"] for a in alert_log
-                                                  if a["label"] == "ADL" and a["clip_top"] not in counter}),
-           "total_false_alerts": sum(a["label"] == "ADL" and a["clip_top"] not in counter for a in alert_log)}
+    # Ablation of the veto rule: the first version required CLIP's top prompt to be "lying on the floor",
+    # so "an empty room" (CLIP not seeing a small person) also vetoed alerts.
+    ablation = summarize(floor_rule, onsets)
+    ablation["rule"] = "alert stands only if CLIP's top prompt is 'a person lying on the floor' (vetoes on uncertainty)"
+    ablation["alerts_vetoed_by_clip"] = {
+        "fall": sum(not a["kept_by_old_floor_rule"] for a in alert_log if a["label"] == "fall"),
+        "ADL": sum(not a["kept_by_old_floor_rule"] for a in alert_log if a["label"] == "ADL")}
 
     out = {
         "predictions": "tuned PyTorch MLP, out-of-fold window predictions (results/winner_oof_predictions.csv); "
@@ -145,14 +149,15 @@ def main():
                           "STRIDE_S": al.STRIDE_S, "VOTE_WINDOWS": al.VOTE_WINDOWS,
                           "VOTE_MIN_FALL": al.VOTE_MIN_FALL, "RECOVERY_WINDOWS": al.RECOVERY_WINDOWS,
                           "END_OF_CLIP_POLICY": al.END_OF_CLIP_POLICY},
-        "clip": {"model": MODEL_ID, "confirm_prompt": CONFIRM_PROMPT,
+        "clip": {"model": MODEL_ID, "veto_prompts": list(VETO_PROMPTS),
+                 "rule": "veto only on positive counter-evidence; 'an empty room' never vetoes",
                  "frame": "center of the window that decided the alert; clip's last frame if the watch ran "
                           "past the end of the clip"},
         "alert_delay": "first alert time minus fall onset (first frame UR Fall annotates as 'falling'); "
                        "negative = alert before the fall began",
         "headline_adl_false_alert_sequences": {k: rows[k]["adl_sequences_with_false_alert"] for k in rows},
         "methods": rows,
-        "sensitivity_veto_on_counter_evidence_only": alt,
+        "ablation_veto_rule_floor_required": ablation,
         "state_machine_alerts": alert_log,
     }
     (ROOT / "results" / "event_eval.json").write_text(json.dumps(out, indent=2) + "\n")
