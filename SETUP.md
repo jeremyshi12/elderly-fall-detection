@@ -130,3 +130,13 @@ Results: [docs/alert_logic.md](docs/alert_logic.md). Uses the Step 3C out-of-fol
 # Parts A-C: naive vs state machine vs state machine + CLIP -> results/event_eval.json
 .venv/bin/python src/evaluate_events.py
 ```
+
+## Step 3E: UP-Fall Leave-One-Subject-Out
+
+Results: [docs/upfall_loso.md](docs/upfall_loso.md). Needs `data/processed/windows_upfall.csv` (Step 3C Part F command above).
+
+```bash
+# LOSO (17 folds) for LR / RF / SVC / PyTorch MLP (3 seeds), still-ADL comparison, reverse transfer to UR Fall;
+# refits the winner on all UP-Fall windows -> models/upfall_model.joblib (gitignored). Takes about 1 minute.
+.venv/bin/python src/train_upfall.py
+```

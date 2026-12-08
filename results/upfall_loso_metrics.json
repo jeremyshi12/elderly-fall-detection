@@ -1,0 +1,706 @@
+{
+  "data": "UP-Fall Camera 1 trial 1, 3385 windows with pose (1520 fall / 1865 ADL), 18 frames (~1 s), 17 subjects",
+  "evaluation": "LeaveOneGroupOut by subject (17 folds), threshold 0.5; MLP numbers averaged over seeds [0, 1, 2]",
+  "models_run": [
+    "logreg",
+    "rf",
+    "svc",
+    "mlp"
+  ],
+  "winner_rule": "highest mean fall recall across subjects; tie-break on mean F1",
+  "winner": "mlp",
+  "runner_up": "svc",
+  "margin_vs_runner_up": {
+    "recall": 0.0336,
+    "f1": 0.0088
+  },
+  "still_adl_comparison": {
+    "ur_trained_on_upfall": {
+      "precision": 0.5236,
+      "recall": 0.8763,
+      "f1": 0.6555,
+      "accuracy": 0.5864,
+      "roc_auc": 0.7848,
+      "A7_standing_predicted_fall": 0.9912,
+      "A8_sitting_predicted_fall": 0.9676
+    },
+    "upfall_trained_loso": {
+      "precision": 0.8262,
+      "recall": 0.939,
+      "f1": 0.879,
+      "accuracy": 0.8839,
+      "roc_auc": 0.9487,
+      "A7_standing_predicted_fall": 0.0049,
+      "A8_sitting_predicted_fall": 0.0676
+    }
+  },
+  "reverse_transfer_upfall_to_urfall": {
+    "train": "UP-Fall, all 3385 windows, 17 subjects",
+    "test": "UR Fall, 625 windows",
+    "model": "PyTorch MLP (seed 0)",
+    "accuracy": 0.648,
+    "precision": 0.3678,
+    "recall": 0.5705,
+    "f1": 0.4472,
+    "roc_auc": 0.694,
+    "confusion_matrix": {
+      "labels": [
+        "ADL",
+        "Fall"
+      ],
+      "rows_true_cols_pred": [
+        [
+          316,
+          153
+        ],
+        [
+          67,
+          89
+        ]
+      ]
+    }
+  },
+  "saved_model": "models/upfall_model.joblib",
+  "models": {
+    "logreg": {
+      "name": "Logistic regression",
+      "seeds": 1,
+      "mean_over_subjects": {
+        "accuracy": 0.8687,
+        "precision": 0.8299,
+        "recall": 0.8915,
+        "f1": 0.8571,
+        "roc_auc": 0.9286
+      },
+      "std_over_subjects": {
+        "accuracy": 0.0497,
+        "precision": 0.0885,
+        "recall": 0.0561,
+        "f1": 0.0582,
+        "roc_auc": 0.04
+      },
+      "pooled": {
+        "accuracy": 0.8679,
+        "precision": 0.8269,
+        "recall": 0.8928,
+        "f1": 0.8586,
+        "roc_auc": 0.9277
+      },
+      "adl_false_alarm_rate": 0.1523,
+      "per_activity_predicted_fall": {
+        "1 falling forward using hands": 0.8762,
+        "2 falling forward using knees": 0.8997,
+        "3 falling backwards": 0.9051,
+        "4 falling sideward": 0.8464,
+        "5 falling sitting in empty chair": 0.934,
+        "6 walking": 0.0498,
+        "7 standing": 0.0,
+        "8 sitting": 0.0147,
+        "9 picking up an object": 0.0362,
+        "10 jumping": 0.0,
+        "11 laying": 0.9769
+      },
+      "per_subject": {
+        "1": {
+          "accuracy": 0.8515,
+          "precision": 0.7789,
+          "recall": 0.8916,
+          "f1": 0.8315,
+          "roc_auc": 0.8796
+        },
+        "2": {
+          "accuracy": 0.8522,
+          "precision": 0.783,
+          "recall": 0.9222,
+          "f1": 0.8469,
+          "roc_auc": 0.8908
+        },
+        "3": {
+          "accuracy": 0.8538,
+          "precision": 0.8056,
+          "recall": 0.8969,
+          "f1": 0.8488,
+          "roc_auc": 0.8834
+        },
+        "4": {
+          "accuracy": 0.8066,
+          "precision": 0.7,
+          "recall": 0.8358,
+          "f1": 0.7619,
+          "roc_auc": 0.9393
+        },
+        "5": {
+          "accuracy": 0.9162,
+          "precision": 0.973,
+          "recall": 0.8471,
+          "f1": 0.9057,
+          "roc_auc": 0.9642
+        },
+        "6": {
+          "accuracy": 0.8677,
+          "precision": 0.7778,
+          "recall": 0.9333,
+          "f1": 0.8485,
+          "roc_auc": 0.9643
+        },
+        "7": {
+          "accuracy": 0.875,
+          "precision": 0.8381,
+          "recall": 0.9072,
+          "f1": 0.8713,
+          "roc_auc": 0.9031
+        },
+        "8": {
+          "accuracy": 0.8038,
+          "precision": 0.7857,
+          "recall": 0.7938,
+          "f1": 0.7897,
+          "roc_auc": 0.9329
+        },
+        "9": {
+          "accuracy": 0.8599,
+          "precision": 0.787,
+          "recall": 0.9341,
+          "f1": 0.8543,
+          "roc_auc": 0.9539
+        },
+        "10": {
+          "accuracy": 0.8424,
+          "precision": 0.7822,
+          "recall": 0.8876,
+          "f1": 0.8316,
+          "roc_auc": 0.9158
+        },
+        "11": {
+          "accuracy": 0.9119,
+          "precision": 0.9759,
+          "recall": 0.8438,
+          "f1": 0.905,
+          "roc_auc": 0.9649
+        },
+        "12": {
+          "accuracy": 0.9745,
+          "precision": 0.9897,
+          "recall": 0.96,
+          "f1": 0.9746,
+          "roc_auc": 0.995
+        },
+        "13": {
+          "accuracy": 0.794,
+          "precision": 0.7529,
+          "recall": 0.7619,
+          "f1": 0.7574,
+          "roc_auc": 0.8521
+        },
+        "14": {
+          "accuracy": 0.8495,
+          "precision": 0.7981,
+          "recall": 0.8925,
+          "f1": 0.8426,
+          "roc_auc": 0.9286
+        },
+        "15": {
+          "accuracy": 0.9737,
+          "precision": 0.9891,
+          "recall": 0.9579,
+          "f1": 0.9733,
+          "roc_auc": 0.9986
+        },
+        "16": {
+          "accuracy": 0.87,
+          "precision": 0.7925,
+          "recall": 0.9545,
+          "f1": 0.866,
+          "roc_auc": 0.908
+        },
+        "17": {
+          "accuracy": 0.8654,
+          "precision": 0.7982,
+          "recall": 0.9355,
+          "f1": 0.8614,
+          "roc_auc": 0.9125
+        }
+      }
+    },
+    "rf": {
+      "name": "Random forest",
+      "seeds": 1,
+      "mean_over_subjects": {
+        "accuracy": 0.8911,
+        "precision": 0.8614,
+        "recall": 0.9016,
+        "f1": 0.8786,
+        "roc_auc": 0.9538
+      },
+      "std_over_subjects": {
+        "accuracy": 0.0672,
+        "precision": 0.0829,
+        "recall": 0.0992,
+        "f1": 0.0805,
+        "roc_auc": 0.0405
+      },
+      "pooled": {
+        "accuracy": 0.8895,
+        "precision": 0.8604,
+        "recall": 0.9,
+        "f1": 0.8797,
+        "roc_auc": 0.9549
+      },
+      "adl_false_alarm_rate": 0.119,
+      "per_activity_predicted_fall": {
+        "1 falling forward using hands": 0.9111,
+        "2 falling forward using knees": 0.9532,
+        "3 falling backwards": 0.8508,
+        "4 falling sideward": 0.8498,
+        "5 falling sitting in empty chair": 0.9308,
+        "6 walking": 0.0214,
+        "7 standing": 0.0059,
+        "8 sitting": 0.0029,
+        "9 picking up an object": 0.0526,
+        "10 jumping": 0.0,
+        "11 laying": 0.7577
+      },
+      "per_subject": {
+        "1": {
+          "accuracy": 0.901,
+          "precision": 0.8119,
+          "recall": 0.988,
+          "f1": 0.8913,
+          "roc_auc": 0.9749
+        },
+        "2": {
+          "accuracy": 0.8867,
+          "precision": 0.8073,
+          "recall": 0.9778,
+          "f1": 0.8844,
+          "roc_auc": 0.9007
+        },
+        "3": {
+          "accuracy": 0.6981,
+          "precision": 0.7089,
+          "recall": 0.5773,
+          "f1": 0.6364,
+          "roc_auc": 0.8521
+        },
+        "4": {
+          "accuracy": 0.8619,
+          "precision": 0.7561,
+          "recall": 0.9254,
+          "f1": 0.8322,
+          "roc_auc": 0.9709
+        },
+        "5": {
+          "accuracy": 0.9385,
+          "precision": 0.9744,
+          "recall": 0.8941,
+          "f1": 0.9325,
+          "roc_auc": 0.9909
+        },
+        "6": {
+          "accuracy": 0.9577,
+          "precision": 0.9241,
+          "recall": 0.9733,
+          "f1": 0.9481,
+          "roc_auc": 0.9914
+        },
+        "7": {
+          "accuracy": 0.875,
+          "precision": 0.8381,
+          "recall": 0.9072,
+          "f1": 0.8713,
+          "roc_auc": 0.9413
+        },
+        "8": {
+          "accuracy": 0.8756,
+          "precision": 0.8142,
+          "recall": 0.9485,
+          "f1": 0.8762,
+          "roc_auc": 0.9149
+        },
+        "9": {
+          "accuracy": 0.9517,
+          "precision": 0.9175,
+          "recall": 0.978,
+          "f1": 0.9468,
+          "roc_auc": 0.9864
+        },
+        "10": {
+          "accuracy": 0.8768,
+          "precision": 0.8077,
+          "recall": 0.9438,
+          "f1": 0.8705,
+          "roc_auc": 0.9658
+        },
+        "11": {
+          "accuracy": 0.9534,
+          "precision": 0.9579,
+          "recall": 0.9479,
+          "f1": 0.9529,
+          "roc_auc": 0.9948
+        },
+        "12": {
+          "accuracy": 0.9898,
+          "precision": 1.0,
+          "recall": 0.98,
+          "f1": 0.9899,
+          "roc_auc": 0.998
+        },
+        "13": {
+          "accuracy": 0.8693,
+          "precision": 0.8718,
+          "recall": 0.8095,
+          "f1": 0.8395,
+          "roc_auc": 0.914
+        },
+        "14": {
+          "accuracy": 0.8835,
+          "precision": 0.8557,
+          "recall": 0.8925,
+          "f1": 0.8737,
+          "roc_auc": 0.9544
+        },
+        "15": {
+          "accuracy": 0.9684,
+          "precision": 0.989,
+          "recall": 0.9474,
+          "f1": 0.9677,
+          "roc_auc": 0.9955
+        },
+        "16": {
+          "accuracy": 0.84,
+          "precision": 0.8111,
+          "recall": 0.8295,
+          "f1": 0.8202,
+          "roc_auc": 0.9513
+        },
+        "17": {
+          "accuracy": 0.8221,
+          "precision": 0.7979,
+          "recall": 0.8065,
+          "f1": 0.8021,
+          "roc_auc": 0.9173
+        }
+      }
+    },
+    "svc": {
+      "name": "SVC (RBF)",
+      "seeds": 1,
+      "mean_over_subjects": {
+        "accuracy": 0.88,
+        "precision": 0.8413,
+        "recall": 0.9039,
+        "f1": 0.8693,
+        "roc_auc": 0.9448
+      },
+      "std_over_subjects": {
+        "accuracy": 0.0488,
+        "precision": 0.0898,
+        "recall": 0.0485,
+        "f1": 0.0573,
+        "roc_auc": 0.0348
+      },
+      "pooled": {
+        "accuracy": 0.8792,
+        "precision": 0.8381,
+        "recall": 0.9059,
+        "f1": 0.8707,
+        "roc_auc": 0.9407
+      },
+      "adl_false_alarm_rate": 0.1426,
+      "per_activity_predicted_fall": {
+        "1 falling forward using hands": 0.8603,
+        "2 falling forward using knees": 0.9164,
+        "3 falling backwards": 0.9017,
+        "4 falling sideward": 0.9181,
+        "5 falling sitting in empty chair": 0.934,
+        "6 walking": 0.0071,
+        "7 standing": 0.0,
+        "8 sitting": 0.0088,
+        "9 picking up an object": 0.0197,
+        "10 jumping": 0.0,
+        "11 laying": 0.9808
+      },
+      "per_subject": {
+        "1": {
+          "accuracy": 0.8614,
+          "precision": 0.7895,
+          "recall": 0.9036,
+          "f1": 0.8427,
+          "roc_auc": 0.9191
+        },
+        "2": {
+          "accuracy": 0.8621,
+          "precision": 0.7981,
+          "recall": 0.9222,
+          "f1": 0.8557,
+          "roc_auc": 0.9015
+        },
+        "3": {
+          "accuracy": 0.8585,
+          "precision": 0.8018,
+          "recall": 0.9175,
+          "f1": 0.8558,
+          "roc_auc": 0.9102
+        },
+        "4": {
+          "accuracy": 0.8177,
+          "precision": 0.7237,
+          "recall": 0.8209,
+          "f1": 0.7692,
+          "roc_auc": 0.9362
+        },
+        "5": {
+          "accuracy": 0.9274,
+          "precision": 1.0,
+          "recall": 0.8471,
+          "f1": 0.9172,
+          "roc_auc": 0.9891
+        },
+        "6": {
+          "accuracy": 0.873,
+          "precision": 0.7802,
+          "recall": 0.9467,
+          "f1": 0.8554,
+          "roc_auc": 0.9165
+        },
+        "7": {
+          "accuracy": 0.8846,
+          "precision": 0.8476,
+          "recall": 0.9175,
+          "f1": 0.8812,
+          "roc_auc": 0.9668
+        },
+        "8": {
+          "accuracy": 0.8469,
+          "precision": 0.8095,
+          "recall": 0.8763,
+          "f1": 0.8416,
+          "roc_auc": 0.9472
+        },
+        "9": {
+          "accuracy": 0.8647,
+          "precision": 0.7944,
+          "recall": 0.9341,
+          "f1": 0.8586,
+          "roc_auc": 0.979
+        },
+        "10": {
+          "accuracy": 0.867,
+          "precision": 0.8039,
+          "recall": 0.9213,
+          "f1": 0.8586,
+          "roc_auc": 0.9481
+        },
+        "11": {
+          "accuracy": 0.9637,
+          "precision": 1.0,
+          "recall": 0.9271,
+          "f1": 0.9622,
+          "roc_auc": 0.9739
+        },
+        "12": {
+          "accuracy": 0.9592,
+          "precision": 0.9894,
+          "recall": 0.93,
+          "f1": 0.9588,
+          "roc_auc": 0.9974
+        },
+        "13": {
+          "accuracy": 0.804,
+          "precision": 0.7647,
+          "recall": 0.7738,
+          "f1": 0.7692,
+          "roc_auc": 0.886
+        },
+        "14": {
+          "accuracy": 0.8398,
+          "precision": 0.7885,
+          "recall": 0.8817,
+          "f1": 0.8325,
+          "roc_auc": 0.8974
+        },
+        "15": {
+          "accuracy": 0.9842,
+          "precision": 1.0,
+          "recall": 0.9684,
+          "f1": 0.984,
+          "roc_auc": 0.9993
+        },
+        "16": {
+          "accuracy": 0.875,
+          "precision": 0.8058,
+          "recall": 0.9432,
+          "f1": 0.8691,
+          "roc_auc": 0.9492
+        },
+        "17": {
+          "accuracy": 0.8702,
+          "precision": 0.8056,
+          "recall": 0.9355,
+          "f1": 0.8657,
+          "roc_auc": 0.9446
+        }
+      }
+    },
+    "mlp": {
+      "name": "PyTorch MLP",
+      "seeds": 3,
+      "mean_over_subjects": {
+        "accuracy": 0.8848,
+        "precision": 0.8305,
+        "recall": 0.9375,
+        "f1": 0.8781,
+        "roc_auc": 0.9455
+      },
+      "std_over_subjects": {
+        "accuracy": 0.0532,
+        "precision": 0.0883,
+        "recall": 0.0496,
+        "f1": 0.0577,
+        "roc_auc": 0.0472
+      },
+      "pooled": {
+        "accuracy": 0.8839,
+        "precision": 0.8262,
+        "recall": 0.939,
+        "f1": 0.879,
+        "roc_auc": 0.9487
+      },
+      "adl_false_alarm_rate": 0.161,
+      "per_activity_predicted_fall": {
+        "1 falling forward using hands": 0.8974,
+        "2 falling forward using knees": 0.9443,
+        "3 falling backwards": 0.9514,
+        "4 falling sideward": 0.9443,
+        "5 falling sitting in empty chair": 0.9591,
+        "6 walking": 0.0285,
+        "7 standing": 0.0049,
+        "8 sitting": 0.0676,
+        "9 picking up an object": 0.0559,
+        "10 jumping": 0.0039,
+        "11 laying": 0.959
+      },
+      "per_subject": {
+        "1": {
+          "accuracy": 0.8713,
+          "precision": 0.7959,
+          "recall": 0.9237,
+          "f1": 0.8549,
+          "roc_auc": 0.9187
+        },
+        "2": {
+          "accuracy": 0.7833,
+          "precision": 0.6833,
+          "recall": 0.9519,
+          "f1": 0.7954,
+          "roc_auc": 0.8294
+        },
+        "3": {
+          "accuracy": 0.8585,
+          "precision": 0.7996,
+          "recall": 0.921,
+          "f1": 0.8557,
+          "roc_auc": 0.8798
+        },
+        "4": {
+          "accuracy": 0.849,
+          "precision": 0.7428,
+          "recall": 0.9055,
+          "f1": 0.8161,
+          "roc_auc": 0.9741
+        },
+        "5": {
+          "accuracy": 0.933,
+          "precision": 0.974,
+          "recall": 0.8824,
+          "f1": 0.9259,
+          "roc_auc": 0.9708
+        },
+        "6": {
+          "accuracy": 0.8765,
+          "precision": 0.7739,
+          "recall": 0.9733,
+          "f1": 0.8622,
+          "roc_auc": 0.9918
+        },
+        "7": {
+          "accuracy": 0.875,
+          "precision": 0.8363,
+          "recall": 0.9107,
+          "f1": 0.8716,
+          "roc_auc": 0.9473
+        },
+        "8": {
+          "accuracy": 0.8788,
+          "precision": 0.8117,
+          "recall": 0.9622,
+          "f1": 0.8805,
+          "roc_auc": 0.9834
+        },
+        "9": {
+          "accuracy": 0.8905,
+          "precision": 0.812,
+          "recall": 0.978,
+          "f1": 0.8872,
+          "roc_auc": 0.9832
+        },
+        "10": {
+          "accuracy": 0.8686,
+          "precision": 0.8007,
+          "recall": 0.9326,
+          "f1": 0.8616,
+          "roc_auc": 0.9655
+        },
+        "11": {
+          "accuracy": 0.9672,
+          "precision": 0.9721,
+          "recall": 0.9618,
+          "f1": 0.9668,
+          "roc_auc": 0.9794
+        },
+        "12": {
+          "accuracy": 0.9711,
+          "precision": 0.9733,
+          "recall": 0.97,
+          "f1": 0.9716,
+          "roc_auc": 0.9972
+        },
+        "13": {
+          "accuracy": 0.8007,
+          "precision": 0.7567,
+          "recall": 0.7778,
+          "f1": 0.7671,
+          "roc_auc": 0.8825
+        },
+        "14": {
+          "accuracy": 0.8738,
+          "precision": 0.7915,
+          "recall": 0.9785,
+          "f1": 0.875,
+          "roc_auc": 0.9259
+        },
+        "15": {
+          "accuracy": 0.9912,
+          "precision": 0.993,
+          "recall": 0.9895,
+          "f1": 0.9912,
+          "roc_auc": 0.9998
+        },
+        "16": {
+          "accuracy": 0.8733,
+          "precision": 0.8007,
+          "recall": 0.947,
+          "f1": 0.8672,
+          "roc_auc": 0.9337
+        },
+        "17": {
+          "accuracy": 0.8798,
+          "precision": 0.8017,
+          "recall": 0.9713,
+          "f1": 0.8783,
+          "roc_auc": 0.9104
+        }
+      }
+    }
+  }
+}

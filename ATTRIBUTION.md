@@ -4,7 +4,7 @@
 
 | Tool | How it was used |
 | --- | --- |
-| Claude Code (Anthropic) | Local shell/git/build work: generated the initial repository skeleton (directory structure, placeholder docs, `.gitignore`), set up the venv, measured and downloaded the datasets, and wrote `src/extract_pose.py`, `src/fetch_urfall.py`, `src/fetch_upfall.py`, `src/build_features.py`, `src/train_baseline.py`, `src/modeling.py`, `src/train_models.py`, `src/ablation.py`, `src/error_analysis.py`, `src/upfall_check.py`, `src/alert_logic.py`, `src/evaluate_events.py`, `src/clip_verify.py` and `models/download_pose_model.sh`, plus the docs in `docs/` and the figures in `results/`. |
+| Claude Code (Anthropic) | Local shell/git/build work: generated the initial repository skeleton (directory structure, placeholder docs, `.gitignore`), set up the venv, measured and downloaded the datasets, and wrote `src/extract_pose.py`, `src/fetch_urfall.py`, `src/fetch_upfall.py`, `src/build_features.py`, `src/train_baseline.py`, `src/modeling.py`, `src/train_models.py`, `src/ablation.py`, `src/error_analysis.py`, `src/upfall_check.py`, `src/alert_logic.py`, `src/evaluate_events.py`, `src/clip_verify.py`, `src/train_upfall.py` and `models/download_pose_model.sh`, plus the docs in `docs/` and the figures in `results/`. |
 | Muse | Planning, task commands, and review. |
 
 _TODO: Add every further use of AI tools, with what was generated and what was modified by hand._
@@ -16,7 +16,7 @@ _TODO: Add every further use of AI tools, with what was generated and what was m
   - Citation: B. Kwolek and M. Kepski, "Human fall detection on embedded platform using depth maps and wireless accelerometer," *Computer Methods and Programs in Biomedicine*, vol. 117, no. 3, pp. 489–501, 2014.
 
 - **UP-Fall Detection Dataset** (Universidad Panamericana) — https://sites.google.com/up.edu.mx/har-up/
-  - Used: Camera 1, trial 1 RGB frames for all 17 subjects and 11 activities, downloaded trial by trial from the official site; pose is extracted and the raw frames are deleted. Not redistributed in this repo.
+  - Used: Camera 1, trial 1 RGB frames for all 17 subjects and 11 activities (187 trials), downloaded trial by trial from the official site; pose is extracted and the raw frames are deleted. Used for the external check of the UR Fall model and for leave-one-subject-out training (`models/upfall_model.joblib`). Not redistributed in this repo.
   - Citation: L. Martínez-Villaseñor, H. Ponce, J. Brieva, E. Moya-Albor, J. Núñez-Martínez, and C. Peñafort-Asturiano, "UP-Fall Detection Dataset: A Multimodal Approach," *Sensors*, vol. 19, no. 9, 1988, 2019. doi:10.3390/s19091988.
 
 ### Examined but not used
