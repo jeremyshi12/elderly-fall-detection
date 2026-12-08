@@ -140,3 +140,21 @@ Results: [docs/upfall_loso.md](docs/upfall_loso.md). Needs `data/processed/windo
 # refits the winner on all UP-Fall windows -> models/upfall_model.joblib (gitignored). Takes about 1 minute.
 .venv/bin/python src/train_upfall.py
 ```
+
+## Step 3F: Live App
+
+How it works: [docs/app.md](docs/app.md). Commands: [README.md](README.md) Quick Start.
+
+**Trained models are committed.** `models/best_model.joblib` (13.6 KB) and `models/upfall_model.joblib` (14.0 KB) are well under 10 MB, so they are force-added (`git add -f`, since `*.joblib` is gitignored) and the app runs straight after cloning. They were saved with scikit-learn 1.9.1 and PyTorch 2.15.0; with other versions, regenerate them:
+
+```bash
+.venv/bin/python src/train_models.py    # -> models/best_model.joblib  (UR Fall, tuned MLP)
+.venv/bin/python src/train_upfall.py    # -> models/upfall_model.joblib (UP-Fall, MLP)
+```
+
+Loading either model needs `src/` on the Python path (the MLP class lives in `src/modeling.py`); `app/app.py` handles this.
+
+```bash
+# Self-test (headless): UR Fall fall-01 must alert, adl-01 must not -> results/app_selftest.json
+.venv/bin/python app/app.py --selftest
+```

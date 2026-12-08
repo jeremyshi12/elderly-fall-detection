@@ -1,0 +1,95 @@
+{
+  "model": "models/best_model.joblib",
+  "sensitivity": "normal",
+  "clip": "on",
+  "note": "Smoke test of the app pipeline. best_model.joblib was trained on all UR Fall windows, including these two clips, so this checks the app's plumbing, not the model's accuracy.",
+  "cases": {
+    "fall-01-cam0-rgb": {
+      "expected": "alert",
+      "got": "alert",
+      "passed": true,
+      "stats": {
+        "windows": 9,
+        "windows_scored": 9,
+        "candidates": 1,
+        "alerts": 1,
+        "suppressed": 0
+      },
+      "events": [
+        {
+          "t_s": 1.47,
+          "from": "NORMAL",
+          "to": "CANDIDATE",
+          "p_fall": 0.701301097869873,
+          "extrapolated": false
+        },
+        {
+          "t_s": 1.97,
+          "from": "CANDIDATE",
+          "to": "WATCH",
+          "p_fall": 0.702288031578064,
+          "extrapolated": false
+        },
+        {
+          "t_s": 11.47,
+          "from": "WATCH",
+          "to": "ALERT",
+          "p_fall": 0.8920978903770447,
+          "extrapolated": true
+        },
+        {
+          "alert": {
+            "t_s": 11.47,
+            "candidate_t_s": 1.47,
+            "vote": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "extrapolated": true,
+            "clip_top": "a person lying on the floor",
+            "outcome": "alert"
+          }
+        }
+      ]
+    },
+    "adl-01-cam0-rgb": {
+      "expected": "no alert",
+      "got": "no alert",
+      "passed": true,
+      "stats": {
+        "windows": 9,
+        "windows_scored": 9,
+        "candidates": 1,
+        "alerts": 0,
+        "suppressed": 0
+      },
+      "events": [
+        {
+          "t_s": 4.47,
+          "from": "NORMAL",
+          "to": "CANDIDATE",
+          "p_fall": 0.6897948980331421,
+          "extrapolated": false
+        },
+        {
+          "t_s": 4.97,
+          "from": "CANDIDATE",
+          "to": "WATCH",
+          "p_fall": 0.1988099366426468,
+          "extrapolated": false
+        },
+        {
+          "t_s": 5.97,
+          "from": "WATCH",
+          "to": "NORMAL",
+          "p_fall": 0.1988099366426468,
+          "extrapolated": true
+        }
+      ]
+    }
+  },
+  "passed": true
+}

@@ -104,6 +104,16 @@ def ensure_model(path):
     return path
 
 
+def make_landmarker(model_path=DEFAULT_MODEL):
+    """MediaPipe PoseLandmarker in VIDEO mode (tracking across frames), one pose; downloads the model if missing."""
+    options = vision.PoseLandmarkerOptions(
+        base_options=BaseOptions(model_asset_path=str(ensure_model(Path(model_path)))),
+        running_mode=vision.RunningMode.VIDEO,
+        num_poses=1,
+    )
+    return vision.PoseLandmarker.create_from_options(options)
+
+
 def draw_skeleton(image, landmarks):
     h, w = image.shape[:2]
     points = [(int(lm.x * w), int(lm.y * h)) for lm in landmarks]
@@ -149,12 +159,6 @@ def main():
     parser.add_argument("--sample-frames", type=int, default=100)
     args = parser.parse_args()
 
-    options = vision.PoseLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path=str(ensure_model(args.model))),
-        running_mode=vision.RunningMode.VIDEO,
-        num_poses=1,
-    )
-
     total = detected = 0
     overlay_saved = False
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -166,7 +170,7 @@ def main():
         sample_writer.writerow(CSV_HEADER)
 
     frames_path = args.output.with_suffix(".frames.csv")
-    with vision.PoseLandmarker.create_from_options(options) as landmarker, \
+    with make_landmarker(args.model) as landmarker, \
             open(args.output, "w", newline="") as f, open(frames_path, "w", newline="") as ff:
         writer = csv.writer(f)
         writer.writerow(CSV_HEADER)

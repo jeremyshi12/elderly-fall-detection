@@ -59,6 +59,91 @@ class Event:
     vote: list = field(default_factory=list)  # the final VOTE_WINDOWS labels (1 fall, 0 not)
 
 
+class AlertStateMachine:
+    """Incremental state machine: call step() once per window, finish() when the input ends.
+
+    The thresholds default to the module constants; the app passes others for its
+    sensitivity modes (e.g. a lower fall threshold and a shorter watch).
+    """
+
+    def __init__(self, fall_threshold=FALL_THRESHOLD, watch_windows=WATCH_WINDOWS, vote_windows=VOTE_WINDOWS,
+                 vote_min_fall=VOTE_MIN_FALL, recovery_windows=RECOVERY_WINDOWS, stride_s=STRIDE_S):
+        self.fall_threshold = fall_threshold
+        self.watch_windows = watch_windows
+        self.vote_windows = vote_windows
+        self.vote_min_fall = vote_min_fall
+        self.recovery_windows = recovery_windows
+        self.stride_s = stride_s
+        self.state = NORMAL
+        self.events = []
+        self._ev, self._watch, self._recovery = None, [], 0
+        self._i, self._last_known, self._last_t = 0, 0, 0.0
+
+    def label(self, prob):
+        """1 = fall window, 0 = ADL window, None = no prediction (no pose)."""
+        return None if prob is None else int(prob >= self.fall_threshold)
+
+    @property
+    def watch_remaining_s(self):
+        """Seconds left in the current watch (0 outside CANDIDATE/WATCH)."""
+        if self.state not in (CANDIDATE, WATCH):
+            return 0.0
+        return (self.watch_windows - len(self._watch)) * self.stride_s
+
+    def step(self, prob, t):
+        """Feed one window's p_fall (None = no pose) decided at time t. Returns the event it resolved, if any."""
+        lab = self.label(prob)
+        if lab is not None:
+            self._last_known = lab
+        self._last_t = t
+        return self._advance(lab, t, extrapolating=False)
+
+    def finish(self):
+        """Input ended: if a watch is open, hold the last known prediction (END_OF_CLIP_POLICY) until it resolves.
+
+        Returns the events resolved this way."""
+        resolved, k = [], 0
+        while self.state in (CANDIDATE, WATCH):
+            k += 1
+            ev = self._advance(self._last_known, self._last_t + k * self.stride_s, extrapolating=True)
+            if ev:
+                resolved.append(ev)
+        return resolved
+
+    def _advance(self, lab, t, extrapolating):
+        i, resolved = self._i, None
+        if self.state == NORMAL:
+            if lab == 1:
+                self.state = CANDIDATE
+                self._ev = Event(candidate_idx=i, candidate_time_s=t)
+                self.events.append(self._ev)
+                self._watch, self._recovery = [], 0
+        elif self.state in (CANDIDATE, WATCH):
+            ev = self._ev
+            self.state = WATCH
+            self._watch.append(lab)
+            ev.extrapolated |= extrapolating
+            if lab == 0:
+                self._recovery += 1
+            elif lab == 1:
+                self._recovery = 0
+            if self._recovery >= self.recovery_windows:
+                ev.outcome, ev.end_idx, ev.end_time_s = "cancelled", i, t
+                self.state, resolved = NORMAL, ev
+            elif len(self._watch) == self.watch_windows:
+                ev.vote = [1 if x == 1 else 0 for x in self._watch[-self.vote_windows:]]
+                ev.outcome = "alert" if sum(ev.vote) >= self.vote_min_fall else "expired"
+                ev.end_idx, ev.end_time_s = i, t
+                self.state = ALERT if ev.outcome == "alert" else NORMAL
+                self._recovery, resolved = 0, ev
+        elif self.state == ALERT:  # hold until the person recovers, then re-arm
+            self._recovery = self._recovery + 1 if lab == 0 else (0 if lab == 1 else self._recovery)
+            if self._recovery >= self.recovery_windows:
+                self.state = NORMAL
+        self._i += 1
+        return resolved
+
+
 def label(prob):
     """1 = fall window, 0 = ADL window, None = no prediction (no pose)."""
     if prob is None:
@@ -67,56 +152,16 @@ def label(prob):
 
 
 def run(probs, times):
-    """Run the state machine over one clip.
+    """Run the state machine over one recorded clip (used by src/evaluate_events.py).
 
     probs: per-window p_fall in time order (None where the window has no pose).
     times: per-window decision time in seconds (end of the window).
     Returns (states, events): the state after each window, and every candidate event.
     """
-    labels = [label(p) for p in probs]
-    states, events = [], []
-    state, ev, watch = NORMAL, None, []
-    recovery = 0
-    i = 0
-    n = len(labels)
-    last_known = 0
-    while i < n or state in (CANDIDATE, WATCH):  # a watch started near the end still runs to a decision
-        extrapolating = i >= n
-        if extrapolating:  # clip ended mid-watch: hold the last known prediction
-            lab, t = last_known, times[-1] + (i - n + 1) * STRIDE_S
-        else:
-            lab, t = labels[i], times[i]
-            if lab is not None:
-                last_known = lab
-
-        if state == NORMAL:
-            if lab == 1:
-                state = CANDIDATE
-                ev = Event(candidate_idx=i, candidate_time_s=t)
-                events.append(ev)
-                watch, recovery = [], 0
-        elif state in (CANDIDATE, WATCH):
-            state = WATCH
-            watch.append(lab)
-            ev.extrapolated |= extrapolating
-            if lab == 0:
-                recovery += 1
-            elif lab == 1:
-                recovery = 0
-            if recovery >= RECOVERY_WINDOWS:
-                ev.outcome, ev.end_idx, ev.end_time_s = "cancelled", i, t
-                state = NORMAL
-            elif len(watch) == WATCH_WINDOWS:
-                ev.vote = [1 if x == 1 else 0 for x in watch[-VOTE_WINDOWS:]]
-                ev.outcome, ev.end_idx, ev.end_time_s = ("alert" if sum(ev.vote) >= VOTE_MIN_FALL else "expired",
-                                                         i, t)
-                state = ALERT if ev.outcome == "alert" else NORMAL
-                recovery = 0
-        elif state == ALERT:  # hold until the person recovers, then re-arm
-            recovery = recovery + 1 if lab == 0 else (0 if lab == 1 else recovery)
-            if recovery >= RECOVERY_WINDOWS:
-                state = NORMAL
-        if not extrapolating:
-            states.append(state)
-        i += 1
-    return states, events
+    sm = AlertStateMachine()
+    states = []
+    for p, t in zip(probs, times):
+        sm.step(p, t)
+        states.append(sm.state)
+    sm.finish()
+    return states, sm.events

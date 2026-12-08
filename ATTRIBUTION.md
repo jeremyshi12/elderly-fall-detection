@@ -4,7 +4,7 @@
 
 | Tool | How it was used |
 | --- | --- |
-| Claude Code (Anthropic) | Local shell/git/build work: generated the initial repository skeleton (directory structure, placeholder docs, `.gitignore`), set up the venv, measured and downloaded the datasets, and wrote `src/extract_pose.py`, `src/fetch_urfall.py`, `src/fetch_upfall.py`, `src/build_features.py`, `src/train_baseline.py`, `src/modeling.py`, `src/train_models.py`, `src/ablation.py`, `src/error_analysis.py`, `src/upfall_check.py`, `src/alert_logic.py`, `src/evaluate_events.py`, `src/clip_verify.py`, `src/train_upfall.py` and `models/download_pose_model.sh`, plus the docs in `docs/` and the figures in `results/`. |
+| Claude Code (Anthropic) | Local shell/git/build work: generated the initial repository skeleton (directory structure, placeholder docs, `.gitignore`), set up the venv, measured and downloaded the datasets, and wrote `src/extract_pose.py`, `src/fetch_urfall.py`, `src/fetch_upfall.py`, `src/build_features.py`, `src/train_baseline.py`, `src/modeling.py`, `src/train_models.py`, `src/ablation.py`, `src/error_analysis.py`, `src/upfall_check.py`, `src/alert_logic.py`, `src/evaluate_events.py`, `src/clip_verify.py`, `src/train_upfall.py`, `app/app.py` and `models/download_pose_model.sh`, plus the docs in `docs/` and the figures in `results/`. |
 | Muse | Planning, task commands, and review. |
 
 _TODO: Add every further use of AI tools, with what was generated and what was modified by hand._

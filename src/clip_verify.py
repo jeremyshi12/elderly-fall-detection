@@ -71,17 +71,23 @@ def frame_path(sequence, frame_idx):
     return files[min(frame_idx, len(files) - 1)]
 
 
-def classify(paths, batch_size=16):
-    """CLIP softmax over PROMPTS for each image. Returns [{prompt: prob, ..., "top": prompt}]."""
+def classify_images(images):
+    """CLIP softmax over PROMPTS for RGB PIL images. Returns [{prompt: prob, ..., "top": prompt}]."""
     model, processor = load_clip()
+    with torch.no_grad():
+        logits = model(**processor(text=PROMPTS, images=images, return_tensors="pt", padding=True)).logits_per_image
+    out = []
+    for row in logits.softmax(dim=-1).tolist():
+        scores = dict(zip(PROMPTS, (round(x, 4) for x in row)))
+        out.append({**scores, "top": max(scores, key=scores.get)})
+    return out
+
+
+def classify(paths, batch_size=16):
+    """classify_images() for image files, in batches."""
     out = []
     for i in range(0, len(paths), batch_size):
-        images = [Image.open(p).convert("RGB") for p in paths[i:i + batch_size]]
-        with torch.no_grad():
-            logits = model(**processor(text=PROMPTS, images=images, return_tensors="pt", padding=True)).logits_per_image
-        for row in logits.softmax(dim=-1).tolist():
-            scores = dict(zip(PROMPTS, (round(x, 4) for x in row)))
-            out.append({**scores, "top": max(scores, key=scores.get)})
+        out += classify_images([Image.open(p).convert("RGB") for p in paths[i:i + batch_size]])
     return out
 
 

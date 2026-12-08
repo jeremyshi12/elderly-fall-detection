@@ -16,6 +16,7 @@ estimator so it runs in the same Pipeline / GridSearchCV code as the others.
 import json
 from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 import torch
@@ -35,6 +36,14 @@ ROOT = Path(__file__).resolve().parent.parent
 WINDOWS = ROOT / "data" / "processed" / "windows.csv"
 METRICS = ["accuracy", "precision", "recall", "f1", "roc_auc"]
 MODEL_NAMES = {"logreg": "Logistic regression", "rf": "Random forest", "svc": "SVC (RBF)", "mlp": "PyTorch MLP"}
+
+
+def load_model(path):
+    """Load a saved model (best_model.joblib / upfall_model.joblib) and the feature order it was fit with.
+
+    Importing this module first is what lets joblib unpickle the TorchMLPClassifier inside the pipeline."""
+    model = joblib.load(path)
+    return model, list(getattr(model, "feature_names_in_", FEATURES))
 
 
 def load_windows(path=WINDOWS, dataset="urfall"):
