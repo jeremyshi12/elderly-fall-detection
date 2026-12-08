@@ -19,7 +19,7 @@ This file is the canonical copy of the project's library rule, for any tool or c
 | --- | --- |
 | MediaPipe | Pretrained pose extraction (Pose Landmarker); no classifier from it |
 | OpenCV | Frame/video I/O, drawing pose overlays, saving images; no OpenCV ML (`cv2.ml`, `cv2.dnn`) |
-| CLIP | Verification layer (later). CLIP via HuggingFace transformers CLIPModel (class tooling, HW5). open_clip is not allowed. |
+| CLIP | Verification layer (`src/clip_verify.py`). CLIP via HuggingFace transformers CLIPModel (class tooling, HW5). open_clip is not allowed. |
 | transformers | Scoped to CLIP only (`CLIPModel`); not for any other model |
 | Jupyter | Notebook exploration |
 

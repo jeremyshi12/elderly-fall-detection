@@ -70,7 +70,7 @@ Exact commands run, from the repo root (the Full pose model must already be in `
 # UR Fall: all 70 camera-0 sequences (~4.5 GB of frames kept in data/urfall/), pose -> data/pose/urfall/
 .venv/bin/python src/fetch_urfall.py --workers 2
 
-# UP-Fall: Camera 1, trial 1, 187 trials (~49.7 GB streamed zip by zip; zips deleted after pose extraction)
+# UP-Fall: Camera 1, trial 1, 187 trials (~51.7 GB streamed zip by zip; zips deleted after pose extraction)
 # Resumable; Drive-quota-blocked trials are retried every 30 min until --stop-at.
 # (The first run used --workers 3; it was restarted with these gentler settings after Drive's quota kicked in.)
 .venv/bin/python src/fetch_upfall.py --workers 1 --retry-workers 1 --retry-minutes 30 --stop-at 2026-12-08T12:00
@@ -112,3 +112,19 @@ curl -sSL -o data/urfall_meta/urfall-cam0-falls.csv https://fenix.ur.edu.pl/~mke
 ```
 
 `models/best_model.joblib` is the tuned PyTorch MLP inside a scikit-learn `Pipeline`. Load it with `src/` on the Python path (the MLP class is defined in `src/modeling.py`), then call `model.predict_proba(df[model.feature_names_in_])[:, 1]`.
+
+## Step 3D: Alert State Machine and CLIP Verification
+
+Results: [docs/alert_logic.md](docs/alert_logic.md). Uses the Step 3C out-of-fold predictions; nothing is retrained.
+
+```bash
+# transformers is used only for CLIP (installed by requirements.txt); the CLIP weights
+# (openai/clip-vit-base-patch32) download to ~/.cache/huggingface on first use
+.venv/bin/python -m pip install transformers
+
+# Part C: CLIP on the error-analysis families -> results/clip_eval.json
+.venv/bin/python src/clip_verify.py
+
+# Parts A-C: naive vs state machine vs state machine + CLIP -> results/event_eval.json
+.venv/bin/python src/evaluate_events.py
+```

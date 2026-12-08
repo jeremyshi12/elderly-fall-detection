@@ -62,7 +62,7 @@ def load_trials(camera, trial):
 
 def size_ok(path, row):
     size, expected = path.stat().st_size, int(row["size_bytes"])
-    # Exact sizes must match; sizes Drive only reported rounded (e.g. "553M") get 1% slack.
+    # Exact sizes must match; sizes Drive only reported rounded (e.g. "553M", binary MiB) get 1% slack.
     return size == expected if row["size_exact"] == "1" else abs(size - expected) <= 0.01 * expected
 
 

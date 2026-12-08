@@ -1,0 +1,1255 @@
+{
+  "model": "openai/clip-vit-base-patch32 via transformers CLIPModel + CLIPProcessor, zero-shot, softmax over 4 prompts",
+  "prompts": [
+    "a person lying on the floor",
+    "a person lying on a bed",
+    "a person standing or walking indoors",
+    "an empty room"
+  ],
+  "frames": "center frame (start + 15) of each 30-frame window",
+  "families_source": "false-positive patterns 4-6 in docs/error_analysis.md; true positives = windows the tuned MLP correctly called fall (out-of-fold), by majority UR Fall annotation phase",
+  "headline_bed_vs_floor": "8/8 lying-on-bed frames score 'lying on a bed' above 'lying on the floor'",
+  "families": {
+    "fp_walking_toward_camera": {
+      "truth_prompt": "a person standing or walking indoors",
+      "frames": 19,
+      "top1_matches_truth": 16,
+      "top1_accuracy": 0.8421,
+      "top_prompt_counts": {
+        "a person standing or walking indoors": 16,
+        "an empty room": 3
+      },
+      "floor_is_top": 0
+    },
+    "fp_lying_on_bed": {
+      "truth_prompt": "a person lying on a bed",
+      "frames": 8,
+      "top1_matches_truth": 5,
+      "top1_accuracy": 0.625,
+      "top_prompt_counts": {
+        "a person lying on a bed": 5,
+        "an empty room": 3
+      },
+      "floor_is_top": 0,
+      "bed_beats_floor": 8
+    },
+    "fp_floor_on_purpose": {
+      "truth_prompt": "a person lying on the floor",
+      "frames": 10,
+      "top1_matches_truth": 6,
+      "top1_accuracy": 0.6,
+      "top_prompt_counts": {
+        "a person lying on the floor": 6,
+        "an empty room": 3,
+        "a person standing or walking indoors": 1
+      },
+      "floor_is_top": 6
+    },
+    "tp_falling": {
+      "truth_prompt": "a person lying on the floor",
+      "frames": 51,
+      "top1_matches_truth": 7,
+      "top1_accuracy": 0.1373,
+      "top_prompt_counts": {
+        "a person standing or walking indoors": 41,
+        "a person lying on the floor": 7,
+        "an empty room": 3
+      },
+      "floor_is_top": 7
+    },
+    "tp_lying": {
+      "truth_prompt": "a person lying on the floor",
+      "frames": 29,
+      "top1_matches_truth": 23,
+      "top1_accuracy": 0.7931,
+      "top_prompt_counts": {
+        "a person lying on the floor": 23,
+        "an empty room": 5,
+        "a person standing or walking indoors": 1
+      },
+      "floor_is_top": 23
+    }
+  },
+  "per_frame": {
+    "fp_walking_toward_camera": [
+      {
+        "sequence": "adl-37",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.0037,
+        "a person lying on a bed": 0.1739,
+        "a person standing or walking indoors": 0.3165,
+        "an empty room": 0.5059,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "adl-37",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.0032,
+        "a person lying on a bed": 0.1194,
+        "a person standing or walking indoors": 0.5017,
+        "an empty room": 0.3757,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-37",
+        "window_idx": 5,
+        "center_frame": 90,
+        "a person lying on the floor": 0.0022,
+        "a person lying on a bed": 0.151,
+        "a person standing or walking indoors": 0.4914,
+        "an empty room": 0.3553,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-37",
+        "window_idx": 6,
+        "center_frame": 105,
+        "a person lying on the floor": 0.0018,
+        "a person lying on a bed": 0.2005,
+        "a person standing or walking indoors": 0.5123,
+        "an empty room": 0.2854,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-37",
+        "window_idx": 7,
+        "center_frame": 120,
+        "a person lying on the floor": 0.0011,
+        "a person lying on a bed": 0.1904,
+        "a person standing or walking indoors": 0.4115,
+        "an empty room": 0.397,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-37",
+        "window_idx": 8,
+        "center_frame": 135,
+        "a person lying on the floor": 0.0012,
+        "a person lying on a bed": 0.0669,
+        "a person standing or walking indoors": 0.8163,
+        "an empty room": 0.1155,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-37",
+        "window_idx": 9,
+        "center_frame": 150,
+        "a person lying on the floor": 0.0007,
+        "a person lying on a bed": 0.0157,
+        "a person standing or walking indoors": 0.9726,
+        "an empty room": 0.011,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-36",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.0019,
+        "a person lying on a bed": 0.0577,
+        "a person standing or walking indoors": 0.6038,
+        "an empty room": 0.3366,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-36",
+        "window_idx": 5,
+        "center_frame": 90,
+        "a person lying on the floor": 0.0028,
+        "a person lying on a bed": 0.1197,
+        "a person standing or walking indoors": 0.2329,
+        "an empty room": 0.6446,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "adl-36",
+        "window_idx": 6,
+        "center_frame": 105,
+        "a person lying on the floor": 0.0016,
+        "a person lying on a bed": 0.0691,
+        "a person standing or walking indoors": 0.17,
+        "an empty room": 0.7593,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "adl-36",
+        "window_idx": 7,
+        "center_frame": 120,
+        "a person lying on the floor": 0.0019,
+        "a person lying on a bed": 0.0857,
+        "a person standing or walking indoors": 0.7418,
+        "an empty room": 0.1706,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-36",
+        "window_idx": 8,
+        "center_frame": 135,
+        "a person lying on the floor": 0.0054,
+        "a person lying on a bed": 0.0377,
+        "a person standing or walking indoors": 0.9337,
+        "an empty room": 0.0232,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-36",
+        "window_idx": 9,
+        "center_frame": 150,
+        "a person lying on the floor": 0.0053,
+        "a person lying on a bed": 0.3137,
+        "a person standing or walking indoors": 0.5851,
+        "an empty room": 0.0958,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-36",
+        "window_idx": 10,
+        "center_frame": 165,
+        "a person lying on the floor": 0.0023,
+        "a person lying on a bed": 0.0168,
+        "a person standing or walking indoors": 0.9678,
+        "an empty room": 0.0131,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-36",
+        "window_idx": 11,
+        "center_frame": 180,
+        "a person lying on the floor": 0.0089,
+        "a person lying on a bed": 0.024,
+        "a person standing or walking indoors": 0.9074,
+        "an empty room": 0.0596,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-13",
+        "window_idx": 5,
+        "center_frame": 90,
+        "a person lying on the floor": 0.0054,
+        "a person lying on a bed": 0.0018,
+        "a person standing or walking indoors": 0.9538,
+        "an empty room": 0.0389,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-13",
+        "window_idx": 6,
+        "center_frame": 105,
+        "a person lying on the floor": 0.0026,
+        "a person lying on a bed": 0.0008,
+        "a person standing or walking indoors": 0.9386,
+        "an empty room": 0.058,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-13",
+        "window_idx": 7,
+        "center_frame": 120,
+        "a person lying on the floor": 0.0011,
+        "a person lying on a bed": 0.0003,
+        "a person standing or walking indoors": 0.9943,
+        "an empty room": 0.0043,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-13",
+        "window_idx": 8,
+        "center_frame": 135,
+        "a person lying on the floor": 0.0012,
+        "a person lying on a bed": 0.0005,
+        "a person standing or walking indoors": 0.9871,
+        "an empty room": 0.0112,
+        "top": "a person standing or walking indoors"
+      }
+    ],
+    "fp_lying_on_bed": [
+      {
+        "sequence": "adl-37",
+        "window_idx": 14,
+        "center_frame": 225,
+        "a person lying on the floor": 0.0055,
+        "a person lying on a bed": 0.1304,
+        "a person standing or walking indoors": 0.1263,
+        "an empty room": 0.7377,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "adl-37",
+        "window_idx": 17,
+        "center_frame": 270,
+        "a person lying on the floor": 0.008,
+        "a person lying on a bed": 0.2372,
+        "a person standing or walking indoors": 0.0108,
+        "an empty room": 0.744,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "adl-37",
+        "window_idx": 18,
+        "center_frame": 285,
+        "a person lying on the floor": 0.0265,
+        "a person lying on a bed": 0.5407,
+        "a person standing or walking indoors": 0.0074,
+        "an empty room": 0.4254,
+        "top": "a person lying on a bed"
+      },
+      {
+        "sequence": "adl-37",
+        "window_idx": 19,
+        "center_frame": 300,
+        "a person lying on the floor": 0.0217,
+        "a person lying on a bed": 0.5522,
+        "a person standing or walking indoors": 0.0061,
+        "an empty room": 0.42,
+        "top": "a person lying on a bed"
+      },
+      {
+        "sequence": "adl-37",
+        "window_idx": 20,
+        "center_frame": 315,
+        "a person lying on the floor": 0.0203,
+        "a person lying on a bed": 0.5431,
+        "a person standing or walking indoors": 0.0095,
+        "an empty room": 0.4271,
+        "top": "a person lying on a bed"
+      },
+      {
+        "sequence": "adl-37",
+        "window_idx": 21,
+        "center_frame": 330,
+        "a person lying on the floor": 0.0189,
+        "a person lying on a bed": 0.5407,
+        "a person standing or walking indoors": 0.007,
+        "an empty room": 0.4333,
+        "top": "a person lying on a bed"
+      },
+      {
+        "sequence": "adl-36",
+        "window_idx": 14,
+        "center_frame": 225,
+        "a person lying on the floor": 0.0422,
+        "a person lying on a bed": 0.4509,
+        "a person standing or walking indoors": 0.0407,
+        "an empty room": 0.4662,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "adl-36",
+        "window_idx": 15,
+        "center_frame": 240,
+        "a person lying on the floor": 0.1808,
+        "a person lying on a bed": 0.7005,
+        "a person standing or walking indoors": 0.0103,
+        "an empty room": 0.1084,
+        "top": "a person lying on a bed"
+      }
+    ],
+    "fp_floor_on_purpose": [
+      {
+        "sequence": "adl-33",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.006,
+        "a person lying on a bed": 0.003,
+        "a person standing or walking indoors": 0.8803,
+        "an empty room": 0.1107,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "adl-33",
+        "window_idx": 6,
+        "center_frame": 105,
+        "a person lying on the floor": 0.1512,
+        "a person lying on a bed": 0.0235,
+        "a person standing or walking indoors": 0.0669,
+        "an empty room": 0.7584,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "adl-33",
+        "window_idx": 7,
+        "center_frame": 120,
+        "a person lying on the floor": 0.0496,
+        "a person lying on a bed": 0.0061,
+        "a person standing or walking indoors": 0.2369,
+        "an empty room": 0.7074,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "adl-33",
+        "window_idx": 8,
+        "center_frame": 135,
+        "a person lying on the floor": 0.0106,
+        "a person lying on a bed": 0.0018,
+        "a person standing or walking indoors": 0.0433,
+        "an empty room": 0.9442,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "adl-35",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.6019,
+        "a person lying on a bed": 0.0226,
+        "a person standing or walking indoors": 0.1765,
+        "an empty room": 0.1991,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "adl-35",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.6505,
+        "a person lying on a bed": 0.0315,
+        "a person standing or walking indoors": 0.1277,
+        "an empty room": 0.1903,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "adl-35",
+        "window_idx": 7,
+        "center_frame": 120,
+        "a person lying on the floor": 0.8282,
+        "a person lying on a bed": 0.1184,
+        "a person standing or walking indoors": 0.0073,
+        "an empty room": 0.0461,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "adl-35",
+        "window_idx": 8,
+        "center_frame": 135,
+        "a person lying on the floor": 0.6379,
+        "a person lying on a bed": 0.1279,
+        "a person standing or walking indoors": 0.0164,
+        "an empty room": 0.2179,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "adl-35",
+        "window_idx": 9,
+        "center_frame": 150,
+        "a person lying on the floor": 0.7746,
+        "a person lying on a bed": 0.0757,
+        "a person standing or walking indoors": 0.0259,
+        "an empty room": 0.1237,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "adl-35",
+        "window_idx": 10,
+        "center_frame": 165,
+        "a person lying on the floor": 0.4993,
+        "a person lying on a bed": 0.0482,
+        "a person standing or walking indoors": 0.0285,
+        "an empty room": 0.424,
+        "top": "a person lying on the floor"
+      }
+    ],
+    "tp_falling": [
+      {
+        "sequence": "fall-01",
+        "window_idx": 5,
+        "center_frame": 90,
+        "a person lying on the floor": 0.0034,
+        "a person lying on a bed": 0.0004,
+        "a person standing or walking indoors": 0.9926,
+        "an empty room": 0.0037,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-01",
+        "window_idx": 6,
+        "center_frame": 105,
+        "a person lying on the floor": 0.155,
+        "a person lying on a bed": 0.008,
+        "a person standing or walking indoors": 0.8097,
+        "an empty room": 0.0272,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-02",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.0121,
+        "a person lying on a bed": 0.0011,
+        "a person standing or walking indoors": 0.9783,
+        "an empty room": 0.0085,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-02",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.1134,
+        "a person lying on a bed": 0.0091,
+        "a person standing or walking indoors": 0.855,
+        "an empty room": 0.0226,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-03",
+        "window_idx": 10,
+        "center_frame": 165,
+        "a person lying on the floor": 0.0118,
+        "a person lying on a bed": 0.0009,
+        "a person standing or walking indoors": 0.9813,
+        "an empty room": 0.0059,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-04",
+        "window_idx": 0,
+        "center_frame": 15,
+        "a person lying on the floor": 0.0719,
+        "a person lying on a bed": 0.0087,
+        "a person standing or walking indoors": 0.9057,
+        "an empty room": 0.0137,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-04",
+        "window_idx": 1,
+        "center_frame": 30,
+        "a person lying on the floor": 0.2127,
+        "a person lying on a bed": 0.0108,
+        "a person standing or walking indoors": 0.7627,
+        "an empty room": 0.0138,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-05",
+        "window_idx": 5,
+        "center_frame": 90,
+        "a person lying on the floor": 0.0078,
+        "a person lying on a bed": 0.0008,
+        "a person standing or walking indoors": 0.9872,
+        "an empty room": 0.0042,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-05",
+        "window_idx": 6,
+        "center_frame": 105,
+        "a person lying on the floor": 0.5275,
+        "a person lying on a bed": 0.0228,
+        "a person standing or walking indoors": 0.4311,
+        "an empty room": 0.0186,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-06",
+        "window_idx": 0,
+        "center_frame": 15,
+        "a person lying on the floor": 0.028,
+        "a person lying on a bed": 0.0033,
+        "a person standing or walking indoors": 0.9541,
+        "an empty room": 0.0146,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-06",
+        "window_idx": 1,
+        "center_frame": 30,
+        "a person lying on the floor": 0.126,
+        "a person lying on a bed": 0.0057,
+        "a person standing or walking indoors": 0.8531,
+        "an empty room": 0.0153,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-07",
+        "window_idx": 5,
+        "center_frame": 90,
+        "a person lying on the floor": 0.0014,
+        "a person lying on a bed": 0.0003,
+        "a person standing or walking indoors": 0.9938,
+        "an empty room": 0.0046,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-07",
+        "window_idx": 6,
+        "center_frame": 105,
+        "a person lying on the floor": 0.3609,
+        "a person lying on a bed": 0.0192,
+        "a person standing or walking indoors": 0.5756,
+        "an empty room": 0.0443,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-08",
+        "window_idx": 1,
+        "center_frame": 30,
+        "a person lying on the floor": 0.0766,
+        "a person lying on a bed": 0.0071,
+        "a person standing or walking indoors": 0.8497,
+        "an empty room": 0.0666,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-08",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.1165,
+        "a person lying on a bed": 0.0092,
+        "a person standing or walking indoors": 0.869,
+        "an empty room": 0.0053,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-09",
+        "window_idx": 8,
+        "center_frame": 135,
+        "a person lying on the floor": 0.0129,
+        "a person lying on a bed": 0.0026,
+        "a person standing or walking indoors": 0.9796,
+        "an empty room": 0.0049,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-09",
+        "window_idx": 9,
+        "center_frame": 150,
+        "a person lying on the floor": 0.8013,
+        "a person lying on a bed": 0.0533,
+        "a person standing or walking indoors": 0.0528,
+        "an empty room": 0.0926,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-10",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.0897,
+        "a person lying on a bed": 0.012,
+        "a person standing or walking indoors": 0.8581,
+        "an empty room": 0.0403,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-10",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.4202,
+        "a person lying on a bed": 0.0312,
+        "a person standing or walking indoors": 0.5382,
+        "an empty room": 0.0104,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-11",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.0044,
+        "a person lying on a bed": 0.0006,
+        "a person standing or walking indoors": 0.9869,
+        "an empty room": 0.0082,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-11",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.288,
+        "a person lying on a bed": 0.0181,
+        "a person standing or walking indoors": 0.6719,
+        "an empty room": 0.022,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-12",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.6092,
+        "a person lying on a bed": 0.024,
+        "a person standing or walking indoors": 0.3477,
+        "an empty room": 0.0191,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-14",
+        "window_idx": 1,
+        "center_frame": 30,
+        "a person lying on the floor": 0.0446,
+        "a person lying on a bed": 0.004,
+        "a person standing or walking indoors": 0.9432,
+        "an empty room": 0.0082,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-14",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.8437,
+        "a person lying on a bed": 0.0846,
+        "a person standing or walking indoors": 0.0455,
+        "an empty room": 0.0261,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-15",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.5172,
+        "a person lying on a bed": 0.0574,
+        "a person standing or walking indoors": 0.3705,
+        "an empty room": 0.0548,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-16",
+        "window_idx": 1,
+        "center_frame": 30,
+        "a person lying on the floor": 0.0047,
+        "a person lying on a bed": 0.0014,
+        "a person standing or walking indoors": 0.919,
+        "an empty room": 0.0749,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-17",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.0059,
+        "a person lying on a bed": 0.001,
+        "a person standing or walking indoors": 0.9874,
+        "an empty room": 0.0057,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-17",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.3981,
+        "a person lying on a bed": 0.0361,
+        "a person standing or walking indoors": 0.525,
+        "an empty room": 0.0409,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-18",
+        "window_idx": 1,
+        "center_frame": 30,
+        "a person lying on the floor": 0.0425,
+        "a person lying on a bed": 0.0076,
+        "a person standing or walking indoors": 0.8564,
+        "an empty room": 0.0935,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-18",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.1195,
+        "a person lying on a bed": 0.0208,
+        "a person standing or walking indoors": 0.1495,
+        "an empty room": 0.7102,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "fall-19",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.117,
+        "a person lying on a bed": 0.025,
+        "a person standing or walking indoors": 0.7907,
+        "an empty room": 0.0673,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-20",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.0615,
+        "a person lying on a bed": 0.0161,
+        "a person standing or walking indoors": 0.7361,
+        "an empty room": 0.1863,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-21",
+        "window_idx": 1,
+        "center_frame": 30,
+        "a person lying on the floor": 0.0018,
+        "a person lying on a bed": 0.0006,
+        "a person standing or walking indoors": 0.9612,
+        "an empty room": 0.0365,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-22",
+        "window_idx": 0,
+        "center_frame": 15,
+        "a person lying on the floor": 0.1543,
+        "a person lying on a bed": 0.0861,
+        "a person standing or walking indoors": 0.6905,
+        "an empty room": 0.0691,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-22",
+        "window_idx": 1,
+        "center_frame": 30,
+        "a person lying on the floor": 0.5484,
+        "a person lying on a bed": 0.0429,
+        "a person standing or walking indoors": 0.1865,
+        "an empty room": 0.2222,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-23",
+        "window_idx": 1,
+        "center_frame": 30,
+        "a person lying on the floor": 0.0008,
+        "a person lying on a bed": 0.0003,
+        "a person standing or walking indoors": 0.983,
+        "an empty room": 0.0159,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-23",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.3788,
+        "a person lying on a bed": 0.035,
+        "a person standing or walking indoors": 0.5398,
+        "an empty room": 0.0464,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-24",
+        "window_idx": 0,
+        "center_frame": 15,
+        "a person lying on the floor": 0.0098,
+        "a person lying on a bed": 0.0029,
+        "a person standing or walking indoors": 0.4795,
+        "an empty room": 0.5078,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "fall-24",
+        "window_idx": 1,
+        "center_frame": 30,
+        "a person lying on the floor": 0.3424,
+        "a person lying on a bed": 0.0316,
+        "a person standing or walking indoors": 0.5713,
+        "an empty room": 0.0546,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-25",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.0044,
+        "a person lying on a bed": 0.0005,
+        "a person standing or walking indoors": 0.987,
+        "an empty room": 0.0081,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-25",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.3159,
+        "a person lying on a bed": 0.0227,
+        "a person standing or walking indoors": 0.646,
+        "an empty room": 0.0154,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-26",
+        "window_idx": 0,
+        "center_frame": 15,
+        "a person lying on the floor": 0.0093,
+        "a person lying on a bed": 0.0023,
+        "a person standing or walking indoors": 0.886,
+        "an empty room": 0.1024,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-26",
+        "window_idx": 1,
+        "center_frame": 30,
+        "a person lying on the floor": 0.0199,
+        "a person lying on a bed": 0.0019,
+        "a person standing or walking indoors": 0.9297,
+        "an empty room": 0.0484,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-27",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.017,
+        "a person lying on a bed": 0.0014,
+        "a person standing or walking indoors": 0.9665,
+        "an empty room": 0.0151,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-27",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.3303,
+        "a person lying on a bed": 0.02,
+        "a person standing or walking indoors": 0.2108,
+        "an empty room": 0.4389,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "fall-28",
+        "window_idx": 1,
+        "center_frame": 30,
+        "a person lying on the floor": 0.0155,
+        "a person lying on a bed": 0.0024,
+        "a person standing or walking indoors": 0.8436,
+        "an empty room": 0.1385,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-28",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.2992,
+        "a person lying on a bed": 0.0194,
+        "a person standing or walking indoors": 0.6478,
+        "an empty room": 0.0335,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-29",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.2286,
+        "a person lying on a bed": 0.0211,
+        "a person standing or walking indoors": 0.7107,
+        "an empty room": 0.0397,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-29",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.6074,
+        "a person lying on a bed": 0.0455,
+        "a person standing or walking indoors": 0.2306,
+        "an empty room": 0.1165,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-30",
+        "window_idx": 1,
+        "center_frame": 30,
+        "a person lying on the floor": 0.0129,
+        "a person lying on a bed": 0.0019,
+        "a person standing or walking indoors": 0.8017,
+        "an empty room": 0.1834,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-30",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.219,
+        "a person lying on a bed": 0.0137,
+        "a person standing or walking indoors": 0.692,
+        "an empty room": 0.0754,
+        "top": "a person standing or walking indoors"
+      }
+    ],
+    "tp_lying": [
+      {
+        "sequence": "fall-01",
+        "window_idx": 7,
+        "center_frame": 120,
+        "a person lying on the floor": 0.7695,
+        "a person lying on a bed": 0.1035,
+        "a person standing or walking indoors": 0.1039,
+        "an empty room": 0.0232,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-02",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.8143,
+        "a person lying on a bed": 0.0581,
+        "a person standing or walking indoors": 0.0893,
+        "an empty room": 0.0383,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-02",
+        "window_idx": 5,
+        "center_frame": 90,
+        "a person lying on the floor": 0.8507,
+        "a person lying on a bed": 0.0907,
+        "a person standing or walking indoors": 0.0416,
+        "an empty room": 0.0171,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-04",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.8169,
+        "a person lying on a bed": 0.0914,
+        "a person standing or walking indoors": 0.0726,
+        "an empty room": 0.0192,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-04",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.7933,
+        "a person lying on a bed": 0.0929,
+        "a person standing or walking indoors": 0.0673,
+        "an empty room": 0.0464,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-04",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.7747,
+        "a person lying on a bed": 0.1111,
+        "a person standing or walking indoors": 0.0548,
+        "an empty room": 0.0593,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-05",
+        "window_idx": 8,
+        "center_frame": 135,
+        "a person lying on the floor": 0.8863,
+        "a person lying on a bed": 0.0723,
+        "a person standing or walking indoors": 0.0248,
+        "an empty room": 0.0167,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-06",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.9187,
+        "a person lying on a bed": 0.051,
+        "a person standing or walking indoors": 0.0265,
+        "an empty room": 0.0038,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-06",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.9198,
+        "a person lying on a bed": 0.0676,
+        "a person standing or walking indoors": 0.0079,
+        "an empty room": 0.0047,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-06",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.8699,
+        "a person lying on a bed": 0.1138,
+        "a person standing or walking indoors": 0.0085,
+        "an empty room": 0.0078,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-07",
+        "window_idx": 7,
+        "center_frame": 120,
+        "a person lying on the floor": 0.8602,
+        "a person lying on a bed": 0.1217,
+        "a person standing or walking indoors": 0.0162,
+        "an empty room": 0.0019,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-07",
+        "window_idx": 8,
+        "center_frame": 135,
+        "a person lying on the floor": 0.8183,
+        "a person lying on a bed": 0.1056,
+        "a person standing or walking indoors": 0.0683,
+        "an empty room": 0.0077,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-08",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.3478,
+        "a person lying on a bed": 0.0319,
+        "a person standing or walking indoors": 0.5731,
+        "an empty room": 0.0471,
+        "top": "a person standing or walking indoors"
+      },
+      {
+        "sequence": "fall-08",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.863,
+        "a person lying on a bed": 0.1273,
+        "a person standing or walking indoors": 0.0067,
+        "an empty room": 0.0029,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-09",
+        "window_idx": 10,
+        "center_frame": 165,
+        "a person lying on the floor": 0.8516,
+        "a person lying on a bed": 0.0948,
+        "a person standing or walking indoors": 0.0263,
+        "an empty room": 0.0273,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-10",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.8482,
+        "a person lying on a bed": 0.1157,
+        "a person standing or walking indoors": 0.0216,
+        "an empty room": 0.0146,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-10",
+        "window_idx": 6,
+        "center_frame": 105,
+        "a person lying on the floor": 0.6255,
+        "a person lying on a bed": 0.0813,
+        "a person standing or walking indoors": 0.1675,
+        "an empty room": 0.1256,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-11",
+        "window_idx": 5,
+        "center_frame": 90,
+        "a person lying on the floor": 0.8937,
+        "a person lying on a bed": 0.0988,
+        "a person standing or walking indoors": 0.0053,
+        "an empty room": 0.0022,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-11",
+        "window_idx": 6,
+        "center_frame": 105,
+        "a person lying on the floor": 0.8575,
+        "a person lying on a bed": 0.134,
+        "a person standing or walking indoors": 0.0073,
+        "an empty room": 0.0012,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-12",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.9558,
+        "a person lying on a bed": 0.0373,
+        "a person standing or walking indoors": 0.0062,
+        "an empty room": 0.0007,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-12",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.9221,
+        "a person lying on a bed": 0.0702,
+        "a person standing or walking indoors": 0.0058,
+        "an empty room": 0.0019,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-12",
+        "window_idx": 5,
+        "center_frame": 90,
+        "a person lying on the floor": 0.9053,
+        "a person lying on a bed": 0.0784,
+        "a person standing or walking indoors": 0.0115,
+        "an empty room": 0.0049,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-19",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.4549,
+        "a person lying on a bed": 0.0662,
+        "a person standing or walking indoors": 0.0411,
+        "an empty room": 0.4379,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-20",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.8136,
+        "a person lying on a bed": 0.1319,
+        "a person standing or walking indoors": 0.0087,
+        "an empty room": 0.0458,
+        "top": "a person lying on the floor"
+      },
+      {
+        "sequence": "fall-20",
+        "window_idx": 4,
+        "center_frame": 75,
+        "a person lying on the floor": 0.3123,
+        "a person lying on a bed": 0.042,
+        "a person standing or walking indoors": 0.111,
+        "an empty room": 0.5347,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "fall-20",
+        "window_idx": 5,
+        "center_frame": 90,
+        "a person lying on the floor": 0.2512,
+        "a person lying on a bed": 0.0302,
+        "a person standing or walking indoors": 0.0913,
+        "an empty room": 0.6273,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "fall-23",
+        "window_idx": 3,
+        "center_frame": 60,
+        "a person lying on the floor": 0.0318,
+        "a person lying on a bed": 0.006,
+        "a person standing or walking indoors": 0.0461,
+        "an empty room": 0.9161,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "fall-24",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.2925,
+        "a person lying on a bed": 0.0348,
+        "a person standing or walking indoors": 0.0596,
+        "an empty room": 0.613,
+        "top": "an empty room"
+      },
+      {
+        "sequence": "fall-26",
+        "window_idx": 2,
+        "center_frame": 45,
+        "a person lying on the floor": 0.4425,
+        "a person lying on a bed": 0.0708,
+        "a person standing or walking indoors": 0.0352,
+        "an empty room": 0.4516,
+        "top": "an empty room"
+      }
+    ]
+  }
+}

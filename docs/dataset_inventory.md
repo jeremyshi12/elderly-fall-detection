@@ -39,32 +39,32 @@ Lowest detection: `adl-19-cam0-rgb` 45%, `adl-22-cam0-rgb` 48%, `adl-23-cam0-rgb
 
 ### Measured download sizes
 
-Sizes were read from Drive's response for each file without downloading (863 files, 0 errors; 357 exact, 506 rounded by Drive to the nearest MB, about ±1%). The full table with Drive IDs is [`upfall_measured_sizes.csv`](upfall_measured_sizes.csv).
+Sizes were read from Drive's response for each file without downloading (863 files, 0 errors; 357 exact, 506 rounded by Drive to the nearest MiB, about ±1%). **Correction (Step 3D):** Drive's rounded sizes such as "553M" are binary megabytes (MiB, 2²⁰ bytes). The first version of this table read them as 10⁶ bytes, which understated the 506 rounded files by 4.9% and made `src/fetch_upfall.py` reject correctly downloaded large ADL zips as too big. The CSV and the tables below are corrected. The full table with Drive IDs is [`upfall_measured_sizes.csv`](upfall_measured_sizes.csv).
 
 | Footage | Zips | Size | Mean per zip |
 | --- | --- | --- | --- |
-| ADL (A6–A11), Camera 1, all trials | 304 | 123.5 GB | 406 MB |
-| ADL (A6–A11), Camera 2, all trials | 304 | 116.5 GB | 383 MB |
+| ADL (A6–A11), Camera 1, all trials | 304 | 129.3 GB | 425 MB |
+| ADL (A6–A11), Camera 2, all trials | 304 | 122.0 GB | 401 MB |
 | Falls (A1–A5), Camera 1, all trials | 255 | 24.0 GB | 94 MB |
 
 | Camera 1, per activity (3 trials × 17 subjects) | Size | Mean per trial |
 | --- | --- | --- |
 | A1–A5 (falls) | about 4.8 GB each | about 94 MB |
-| A6 walking | 27.2 GB | 534 MB |
-| A7 standing | 26.7 GB | 524 MB |
-| A8 sitting | 26.5 GB | 519 MB |
+| A6 walking | 28.5 GB | 559 MB |
+| A7 standing | 28.0 GB | 549 MB |
+| A8 sitting | 27.8 GB | 544 MB |
 | A9 picking up | 4.6 GB | 90 MB |
-| A10 jumping | 13.2 GB | 258 MB |
-| A11 laying | 25.3 GB | 517 MB |
+| A10 jumping | 13.8 GB | 271 MB |
+| A11 laying | 26.6 GB | 542 MB |
 
 **Site gap, verified during measurement:** Subject 8, Activity 11 (laying), **trials 2 and 3** have no Camera 1 or Camera 2 link on the download page, so only 304 of the expected 306 ADL trials per camera exist. Trial 1 for Subject 8 Activity 11 is present, so the trial-1 subset is complete.
 
 ### Subset decision: Camera 1, trial 1, all 11 activities, all 17 subjects
 
-**187 trials, 49.7 GB.** Why:
+**187 trials, 51.7 GB.** Why:
 - All 17 subjects keep a real **subject-disjoint** (leave-one-subject-out) evaluation, which UR Fall cannot provide.
 - All 11 activities keep the hard ADL negatives, especially **laying (A11)**, which looks like the end of a fall.
-- One trial per subject × activity cuts the download to a third of Camera 1 (about 147.5 GB for all trials). The other trials repeat the same subject and activity, so they add less new variety per GB.
+- One trial per subject × activity cuts the download to a third of Camera 1 (about 153.3 GB for all trials). The other trials repeat the same subject and activity, so they add less new variety per GB.
 - One camera is enough for a single-camera system; Camera 2 would double the size for a second viewpoint of the same events.
 - Processing is zip by zip (download, extract pose, delete the zip), so at most a few zips are on disk at once. Script: [`src/fetch_upfall.py`](../src/fetch_upfall.py), resumable, order: falls → A11 + A9 → A6/A7/A8/A10.
 

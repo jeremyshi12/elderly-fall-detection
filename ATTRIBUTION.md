@@ -4,7 +4,7 @@
 
 | Tool | How it was used |
 | --- | --- |
-| Claude Code (Anthropic) | Local shell/git/build work: generated the initial repository skeleton (directory structure, placeholder docs, `.gitignore`), set up the venv, measured and downloaded the datasets, and wrote `src/extract_pose.py`, `src/fetch_urfall.py`, `src/fetch_upfall.py`, `src/build_features.py`, `src/train_baseline.py`, `src/modeling.py`, `src/train_models.py`, `src/ablation.py`, `src/error_analysis.py`, `src/upfall_check.py` and `models/download_pose_model.sh`, plus the docs in `docs/` and the figures in `results/`. |
+| Claude Code (Anthropic) | Local shell/git/build work: generated the initial repository skeleton (directory structure, placeholder docs, `.gitignore`), set up the venv, measured and downloaded the datasets, and wrote `src/extract_pose.py`, `src/fetch_urfall.py`, `src/fetch_upfall.py`, `src/build_features.py`, `src/train_baseline.py`, `src/modeling.py`, `src/train_models.py`, `src/ablation.py`, `src/error_analysis.py`, `src/upfall_check.py`, `src/alert_logic.py`, `src/evaluate_events.py`, `src/clip_verify.py` and `models/download_pose_model.sh`, plus the docs in `docs/` and the figures in `results/`. |
 | Muse | Planning, task commands, and review. |
 
 _TODO: Add every further use of AI tools, with what was generated and what was modified by hand._
@@ -32,6 +32,8 @@ _TODO: Add every further use of AI tools, with what was generated and what was m
   - **Lite** (`pose_landmarker_lite.task`): optional via `--model`; used only for the comparison in `docs/pose_model_comparison.md`.
 - **OpenCV** (`opencv-contrib-python` 5.1.0.95, Apache 2.0) — https://opencv.org — frame/video I/O and drawing pose overlays only.
 - **scikit-learn** 1.9.1 (BSD-3) — https://scikit-learn.org — `StandardScaler`, `LogisticRegression`, `RandomForestClassifier`, `SVC`, `Pipeline`, `StratifiedGroupKFold`, `GridSearchCV`, `permutation_importance`, metrics. Models are saved with `joblib`, which ships with scikit-learn.
+- **Hugging Face Transformers** 5.27.0 (Apache 2.0) — https://github.com/huggingface/transformers — `CLIPModel` and `CLIPProcessor` only, for CLIP verification in `src/clip_verify.py`.
+- **CLIP ViT-B/32** (`openai/clip-vit-base-patch32`, OpenAI, MIT license) — https://huggingface.co/openai/clip-vit-base-patch32 — pretrained, used zero-shot; not fine-tuned. Citation: A. Radford et al., "Learning Transferable Visual Models From Natural Language Supervision," ICML 2021.
 - **PyTorch** 2.15.0 (BSD-3) — https://pytorch.org — only for the custom MLP in `src/modeling.py` (`nn.Linear`, `nn.Dropout`, `BCEWithLogitsLoss`, Adam).
 - **NumPy** 2.4.6, **pandas** 3.1.2 (BSD-3) — feature computation and data handling.
 - **matplotlib** 3.11.2 (PSF-based license) — confusion matrix plot.

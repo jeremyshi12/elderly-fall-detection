@@ -1,0 +1,837 @@
+{
+  "predictions": "tuned PyTorch MLP, out-of-fold window predictions (results/winner_oof_predictions.csv); windows with no pose have no prediction",
+  "state_machine": {
+    "FALL_THRESHOLD": 0.5,
+    "WATCH_WINDOWS": 20,
+    "STRIDE_S": 0.5,
+    "VOTE_WINDOWS": 5,
+    "VOTE_MIN_FALL": 3,
+    "RECOVERY_WINDOWS": 3,
+    "END_OF_CLIP_POLICY": "hold_last"
+  },
+  "clip": {
+    "model": "openai/clip-vit-base-patch32",
+    "confirm_prompt": "a person lying on the floor",
+    "frame": "center of the window that decided the alert; clip's last frame if the watch ran past the end of the clip"
+  },
+  "alert_delay": "first alert time minus fall onset (first frame UR Fall annotates as 'falling'); negative = alert before the fall began",
+  "headline_adl_false_alert_sequences": {
+    "naive": 27,
+    "state_machine": 7,
+    "state_machine_clip": 1
+  },
+  "methods": {
+    "naive": {
+      "fall_sequences_detected": 29,
+      "fall_sequences": 30,
+      "event_detection_rate": 0.9667,
+      "adl_sequences_with_false_alert": 27,
+      "adl_sequences": 40,
+      "total_false_alerts": 93,
+      "fall_alert_delay_s": {
+        "median": 0.2,
+        "min": -2.4,
+        "max": 1.43,
+        "alerts_before_fall_onset": 10
+      },
+      "missed_fall_sequences": [
+        "fall-13-cam0-rgb"
+      ],
+      "adl_sequences_alerted": {
+        "adl-02-cam0-rgb": 1,
+        "adl-03-cam0-rgb": 1,
+        "adl-04-cam0-rgb": 1,
+        "adl-05-cam0-rgb": 1,
+        "adl-07-cam0-rgb": 4,
+        "adl-08-cam0-rgb": 2,
+        "adl-09-cam0-rgb": 3,
+        "adl-10-cam0-rgb": 4,
+        "adl-11-cam0-rgb": 3,
+        "adl-13-cam0-rgb": 6,
+        "adl-14-cam0-rgb": 4,
+        "adl-15-cam0-rgb": 2,
+        "adl-17-cam0-rgb": 2,
+        "adl-19-cam0-rgb": 4,
+        "adl-21-cam0-rgb": 2,
+        "adl-23-cam0-rgb": 1,
+        "adl-25-cam0-rgb": 2,
+        "adl-29-cam0-rgb": 3,
+        "adl-30-cam0-rgb": 1,
+        "adl-31-cam0-rgb": 1,
+        "adl-32-cam0-rgb": 1,
+        "adl-33-cam0-rgb": 7,
+        "adl-34-cam0-rgb": 4,
+        "adl-35-cam0-rgb": 6,
+        "adl-36-cam0-rgb": 10,
+        "adl-37-cam0-rgb": 13,
+        "adl-38-cam0-rgb": 4
+      },
+      "first_alert_delay_per_fall_sequence_s": {
+        "fall-01-cam0-rgb": -1.73,
+        "fall-02-cam0-rgb": 0.2,
+        "fall-03-cam0-rgb": -2.4,
+        "fall-04-cam0-rgb": 0.57,
+        "fall-05-cam0-rgb": -0.1,
+        "fall-06-cam0-rgb": 0.67,
+        "fall-07-cam0-rgb": -0.3,
+        "fall-08-cam0-rgb": 0.03,
+        "fall-09-cam0-rgb": 1.0,
+        "fall-10-cam0-rgb": -0.3,
+        "fall-11-cam0-rgb": -0.6,
+        "fall-12-cam0-rgb": 0.2,
+        "fall-14-cam0-rgb": 0.5,
+        "fall-15-cam0-rgb": 0.1,
+        "fall-16-cam0-rgb": 0.47,
+        "fall-17-cam0-rgb": -0.93,
+        "fall-18-cam0-rgb": 0.5,
+        "fall-19-cam0-rgb": 1.2,
+        "fall-20-cam0-rgb": 1.43,
+        "fall-21-cam0-rgb": 0.83,
+        "fall-22-cam0-rgb": 0.9,
+        "fall-23-cam0-rgb": 0.13,
+        "fall-24-cam0-rgb": 0.63,
+        "fall-25-cam0-rgb": -0.47,
+        "fall-26-cam0-rgb": 0.6,
+        "fall-27-cam0-rgb": -0.67,
+        "fall-28-cam0-rgb": 0.13,
+        "fall-29-cam0-rgb": -0.6,
+        "fall-30-cam0-rgb": 0.2
+      },
+      "note": "every fall window counts as one alert"
+    },
+    "state_machine": {
+      "fall_sequences_detected": 27,
+      "fall_sequences": 30,
+      "event_detection_rate": 0.9,
+      "adl_sequences_with_false_alert": 7,
+      "adl_sequences": 40,
+      "total_false_alerts": 7,
+      "fall_alert_delay_s": {
+        "median": 10.2,
+        "min": 9.07,
+        "max": 11.43,
+        "alerts_before_fall_onset": 0
+      },
+      "missed_fall_sequences": [
+        "fall-01-cam0-rgb",
+        "fall-03-cam0-rgb",
+        "fall-13-cam0-rgb"
+      ],
+      "adl_sequences_alerted": {
+        "adl-04-cam0-rgb": 1,
+        "adl-07-cam0-rgb": 1,
+        "adl-10-cam0-rgb": 1,
+        "adl-11-cam0-rgb": 1,
+        "adl-25-cam0-rgb": 1,
+        "adl-29-cam0-rgb": 1,
+        "adl-37-cam0-rgb": 1
+      },
+      "first_alert_delay_per_fall_sequence_s": {
+        "fall-02-cam0-rgb": 10.2,
+        "fall-04-cam0-rgb": 10.57,
+        "fall-05-cam0-rgb": 9.9,
+        "fall-06-cam0-rgb": 10.67,
+        "fall-07-cam0-rgb": 9.7,
+        "fall-08-cam0-rgb": 10.03,
+        "fall-09-cam0-rgb": 11.0,
+        "fall-10-cam0-rgb": 9.7,
+        "fall-11-cam0-rgb": 9.4,
+        "fall-12-cam0-rgb": 10.2,
+        "fall-14-cam0-rgb": 10.5,
+        "fall-15-cam0-rgb": 10.1,
+        "fall-16-cam0-rgb": 10.47,
+        "fall-17-cam0-rgb": 9.07,
+        "fall-18-cam0-rgb": 10.5,
+        "fall-19-cam0-rgb": 11.2,
+        "fall-20-cam0-rgb": 11.43,
+        "fall-21-cam0-rgb": 10.83,
+        "fall-22-cam0-rgb": 10.9,
+        "fall-23-cam0-rgb": 10.13,
+        "fall-24-cam0-rgb": 10.63,
+        "fall-25-cam0-rgb": 9.53,
+        "fall-26-cam0-rgb": 10.6,
+        "fall-27-cam0-rgb": 9.33,
+        "fall-28-cam0-rgb": 10.13,
+        "fall-29-cam0-rgb": 9.4,
+        "fall-30-cam0-rgb": 10.2
+      },
+      "alerts_needing_end_of_clip_extrapolation": 34,
+      "candidates_cancelled_or_expired": 29
+    },
+    "state_machine_clip": {
+      "fall_sequences_detected": 16,
+      "fall_sequences": 30,
+      "event_detection_rate": 0.5333,
+      "adl_sequences_with_false_alert": 1,
+      "adl_sequences": 40,
+      "total_false_alerts": 1,
+      "fall_alert_delay_s": {
+        "median": 10.2,
+        "min": 9.4,
+        "max": 11.0,
+        "alerts_before_fall_onset": 0
+      },
+      "missed_fall_sequences": [
+        "fall-01-cam0-rgb",
+        "fall-03-cam0-rgb",
+        "fall-13-cam0-rgb",
+        "fall-15-cam0-rgb",
+        "fall-17-cam0-rgb",
+        "fall-19-cam0-rgb",
+        "fall-20-cam0-rgb",
+        "fall-21-cam0-rgb",
+        "fall-24-cam0-rgb",
+        "fall-25-cam0-rgb",
+        "fall-26-cam0-rgb",
+        "fall-27-cam0-rgb",
+        "fall-29-cam0-rgb",
+        "fall-30-cam0-rgb"
+      ],
+      "adl_sequences_alerted": {
+        "adl-10-cam0-rgb": 1
+      },
+      "first_alert_delay_per_fall_sequence_s": {
+        "fall-02-cam0-rgb": 10.2,
+        "fall-04-cam0-rgb": 10.57,
+        "fall-05-cam0-rgb": 9.9,
+        "fall-06-cam0-rgb": 10.67,
+        "fall-07-cam0-rgb": 9.7,
+        "fall-08-cam0-rgb": 10.03,
+        "fall-09-cam0-rgb": 11.0,
+        "fall-10-cam0-rgb": 9.7,
+        "fall-11-cam0-rgb": 9.4,
+        "fall-12-cam0-rgb": 10.2,
+        "fall-14-cam0-rgb": 10.5,
+        "fall-16-cam0-rgb": 10.47,
+        "fall-18-cam0-rgb": 10.5,
+        "fall-22-cam0-rgb": 10.9,
+        "fall-23-cam0-rgb": 10.13,
+        "fall-28-cam0-rgb": 10.13
+      },
+      "alerts_vetoed_by_clip": {
+        "fall": 11,
+        "ADL": 6
+      }
+    }
+  },
+  "sensitivity_veto_on_counter_evidence_only": {
+    "rule": "keep a state-machine alert unless CLIP's top prompt is 'a person lying on a bed' or 'a person standing or walking indoors' (sensitivity check, not the specified rule)",
+    "fall_sequences_detected": 27,
+    "adl_sequences_with_false_alert": 5,
+    "total_false_alerts": 5
+  },
+  "state_machine_alerts": [
+    {
+      "sequence": "adl-04-cam0-rgb",
+      "label": "ADL",
+      "candidate_time_s": 5.0,
+      "alert_time_s": 15.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 149,
+      "clip_top": "a person standing or walking indoors",
+      "clip_p_floor": 0.0011,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "adl-07-cam0-rgb",
+      "label": "ADL",
+      "candidate_time_s": 5.0,
+      "alert_time_s": 15.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 179,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.0738,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "adl-10-cam0-rgb",
+      "label": "ADL",
+      "candidate_time_s": 8.5,
+      "alert_time_s": 18.5,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 299,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.4134,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "adl-11-cam0-rgb",
+      "label": "ADL",
+      "candidate_time_s": 9.5,
+      "alert_time_s": 19.5,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 299,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.2298,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "adl-25-cam0-rgb",
+      "label": "ADL",
+      "candidate_time_s": 3.0,
+      "alert_time_s": 13.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 109,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.005,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "adl-29-cam0-rgb",
+      "label": "ADL",
+      "candidate_time_s": 3.0,
+      "alert_time_s": 13.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 124,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.0045,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "adl-37-cam0-rgb",
+      "label": "ADL",
+      "candidate_time_s": 8.0,
+      "alert_time_s": 18.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 349,
+      "clip_top": "a person lying on a bed",
+      "clip_p_floor": 0.0299,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "fall-02-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.5,
+      "alert_time_s": 11.5,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 109,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.6616,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-04-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 95,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.8361,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-05-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 2.5,
+      "alert_time_s": 12.5,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 150,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.8885,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-06-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 99,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.889,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-07-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 2.5,
+      "alert_time_s": 12.5,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 155,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.8248,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-08-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 90,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.7923,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-09-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 5.0,
+      "alert_time_s": 15.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 184,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.7171,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-10-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 129,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.6271,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-11-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 129,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.8692,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-12-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 109,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.9205,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-14-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 60,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.8693,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-15-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 70,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.0248,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "fall-16-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 54,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.7947,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-17-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 94,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.3233,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "fall-18-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 64,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.5742,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-19-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 2.0,
+      "alert_time_s": 12.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 99,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.0213,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "fall-20-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 2.0,
+      "alert_time_s": 12.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 109,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.1026,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "fall-21-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.5,
+      "alert_time_s": 11.5,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 54,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.0088,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "fall-22-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 55,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.5958,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-23-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 74,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.6544,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-24-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 59,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.0877,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "fall-25-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 84,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.0041,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "fall-26-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 60,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.0696,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "fall-27-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 91,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.3158,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "fall-28-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 65,
+      "clip_top": "a person lying on the floor",
+      "clip_p_floor": 0.5188,
+      "kept_after_clip": true
+    },
+    {
+      "sequence": "fall-29-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 98,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.1645,
+      "kept_after_clip": false
+    },
+    {
+      "sequence": "fall-30-cam0-rgb",
+      "label": "fall",
+      "candidate_time_s": 1.0,
+      "alert_time_s": 11.0,
+      "extrapolated_past_clip_end": true,
+      "vote": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "final_watch_frame": 69,
+      "clip_top": "an empty room",
+      "clip_p_floor": 0.047,
+      "kept_after_clip": false
+    }
+  ]
+}
