@@ -50,7 +50,7 @@ Every metric improves as regularization weakens: with 14 features and about 500 
 
 **MLP tuning did not help.** Under nested CV the tuned MLP is within 0.01 of the untuned one on every metric. The outer folds chose four different settings (hidden 16, 32 and 64), a sign that the grid differences are within noise. The setting chosen on all windows (hidden 32, lr 1e-2, weight decay 1e-2) scores recall 0.815 / F1 0.647 on the 5 folds it was selected on, but that number is optimistic because those folds picked it. **Use the nested 0.731 / 0.632 as the honest estimate.** The default hidden size (32) is in the grid on purpose, so tuning could always fall back to the untuned setting.
 
-**Saved model:** the tuned MLP, refit on all 625 windows → `models/best_model.joblib` (gitignored; recreate with `python src/train_models.py`). It was fit on a DataFrame, so `model.feature_names_in_` gives the column order. Loading it needs `src/` on the import path, because the MLP class lives in `src/modeling.py`.
+**Saved model:** the tuned MLP, refit on all 625 windows → `models/best_model.joblib` (committed since Step 3F; recreate with `python src/train_models.py`). It was fit on a DataFrame, so `model.feature_names_in_` gives the column order. Loading it needs `src/` on the import path, because the MLP class lives in `src/modeling.py`.
 
 ## Part D: Explainability
 

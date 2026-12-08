@@ -1,9 +1,14 @@
-numpy
-pandas
-scikit-learn
-matplotlib
-opencv-contrib-python
+# Exact versions from the development venv (Python 3.11.6, macOS arm64). Needs Python >= 3.11.
+# Library rule: docs/tech_stack.md
+numpy==2.4.6
+pandas==3.1.2
+scikit-learn==1.9.1
+joblib==1.6.0
+matplotlib==3.11.2
+pillow==13.0.0
+opencv-contrib-python==5.1.0.95
 mediapipe==1.3.0
-torch
-jupyter
-transformers
+torch==2.15.0
+# transformers: CLIP only (CLIPModel, CLIPProcessor)
+transformers==5.27.0
+jupyter==1.1.1
