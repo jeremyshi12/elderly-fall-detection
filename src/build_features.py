@@ -13,6 +13,7 @@ Labels come from the trial name only (never from per-frame labels):
   UP-Fall: SxxAyyT1C1, activity 1-5 -> 1 (fall), 6-11 -> 0 (ADL)
 
 Outputs data/processed/windows.csv and results/windows_summary.json.
+--window / --stride rebuild at another window length (used by src/ablation.py).
 
 Example:
     python src/build_features.py
@@ -179,11 +180,15 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "data" / "processed" / "windows.csv")
     parser.add_argument("--summary", type=Path, default=ROOT / "results" / "windows_summary.json")
     parser.add_argument("--datasets", nargs="+", default=list(DATASETS), choices=list(DATASETS))
+    parser.add_argument("--window", type=int, help="override window length in frames (stride = half unless set)")
+    parser.add_argument("--stride", type=int, help="override stride in frames")
     args = parser.parse_args()
 
     frames, summary = [], {}
     for dataset in args.datasets:
-        cfg = DATASETS[dataset]
+        cfg = dict(DATASETS[dataset])
+        if args.window:
+            cfg["window"], cfg["stride"] = args.window, args.stride or args.window // 2
         pose_dir = args.pose_root / dataset
         if not pose_dir.is_dir():
             continue

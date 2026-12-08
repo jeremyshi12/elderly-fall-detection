@@ -1,0 +1,62 @@
+{
+  "status": "PROVISIONAL external check: 42/187 UP-Fall trials extracted as of 2026-12-08 02:11, before the 12:00 cutoff; extraction is blocked by Google Drive's download quota and retries every 30 min",
+  "model": "models/best_model.joblib (trained on UR Fall only; no UP-Fall data seen in training)",
+  "data": "UP-Fall Camera 1, trial 1, 18-frame windows (~1 s), stride 9, max 20 windows per trial",
+  "trials": 42,
+  "subjects": 17,
+  "windows": 751,
+  "windows_dropped_nan": 28,
+  "fall_windows": 732,
+  "adl_windows": 19,
+  "fall_recall": 0.8975,
+  "fall_recall_per_subject": {
+    "1": 0.907,
+    "2": 1.0,
+    "3": 0.9211,
+    "4": 0.9762,
+    "5": 0.6949,
+    "6": 0.7778,
+    "7": 0.7069,
+    "8": 0.9828,
+    "9": 1.0,
+    "10": 0.5278,
+    "11": 0.9189,
+    "12": 0.975,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0,
+    "17": 1.0
+  },
+  "per_activity": {
+    "1": {
+      "label": "fall",
+      "trials": 17,
+      "windows": 315,
+      "predicted_fall": 314,
+      "rate_predicted_fall": 0.9968
+    },
+    "2": {
+      "label": "fall",
+      "trials": 17,
+      "windows": 299,
+      "predicted_fall": 242,
+      "rate_predicted_fall": 0.8094
+    },
+    "3": {
+      "label": "fall",
+      "trials": 7,
+      "windows": 118,
+      "predicted_fall": 101,
+      "rate_predicted_fall": 0.8559
+    },
+    "9": {
+      "label": "ADL",
+      "trials": 1,
+      "windows": 19,
+      "predicted_fall": 17,
+      "rate_predicted_fall": 0.8947
+    }
+  },
+  "note": "Only fall recall is meaningful here; the single ADL trial (S1 A9) is too small for precision, F1 or ROC-AUC."
+}

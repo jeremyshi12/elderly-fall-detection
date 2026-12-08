@@ -1,0 +1,284 @@
+{
+  "data": "UR Fall, 625 windows (156 fall / 469 ADL), 14 features",
+  "folds": "StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=0) by sequence, identical to 3B",
+  "threshold": 0.5,
+  "winner_rule": "highest mean fall recall; tie-break on mean F1",
+  "winner": "mlp",
+  "runner_up": "logreg",
+  "margin_vs_runner_up": {
+    "recall": 0.0903,
+    "f1": 0.0762
+  },
+  "models": {
+    "logreg": {
+      "name": "Logistic regression",
+      "mean": {
+        "accuracy": 0.7423,
+        "precision": 0.4965,
+        "recall": 0.6476,
+        "f1": 0.5579,
+        "roc_auc": 0.8056
+      },
+      "std": {
+        "accuracy": 0.038,
+        "precision": 0.0532,
+        "recall": 0.0565,
+        "f1": 0.028,
+        "roc_auc": 0.0269
+      },
+      "pooled_oof": {
+        "accuracy": 0.7424,
+        "precision": 0.4879,
+        "recall": 0.6474,
+        "f1": 0.5565,
+        "roc_auc": 0.8039
+      },
+      "per_fold": [
+        {
+          "accuracy": 0.744,
+          "precision": 0.4894,
+          "recall": 0.7419,
+          "f1": 0.5897,
+          "roc_auc": 0.8212
+        },
+        {
+          "accuracy": 0.776,
+          "precision": 0.5429,
+          "recall": 0.6129,
+          "f1": 0.5758,
+          "roc_auc": 0.8411
+        },
+        {
+          "accuracy": 0.784,
+          "precision": 0.5625,
+          "recall": 0.5806,
+          "f1": 0.5714,
+          "roc_auc": 0.8006
+        },
+        {
+          "accuracy": 0.6774,
+          "precision": 0.4118,
+          "recall": 0.6774,
+          "f1": 0.5122,
+          "roc_auc": 0.8051
+        },
+        {
+          "accuracy": 0.7302,
+          "precision": 0.4762,
+          "recall": 0.625,
+          "f1": 0.5405,
+          "roc_auc": 0.76
+        }
+      ]
+    },
+    "rf": {
+      "name": "Random forest",
+      "mean": {
+        "accuracy": 0.8227,
+        "precision": 0.7635,
+        "recall": 0.469,
+        "f1": 0.5784,
+        "roc_auc": 0.8471
+      },
+      "std": {
+        "accuracy": 0.071,
+        "precision": 0.2089,
+        "recall": 0.0818,
+        "f1": 0.1258,
+        "roc_auc": 0.1162
+      },
+      "pooled_oof": {
+        "accuracy": 0.8224,
+        "precision": 0.7228,
+        "recall": 0.4679,
+        "f1": 0.5681,
+        "roc_auc": 0.8449
+      },
+      "per_fold": [
+        {
+          "accuracy": 0.848,
+          "precision": 0.8,
+          "recall": 0.5161,
+          "f1": 0.6275,
+          "roc_auc": 0.8982
+        },
+        {
+          "accuracy": 0.856,
+          "precision": 0.8824,
+          "recall": 0.4839,
+          "f1": 0.625,
+          "roc_auc": 0.9183
+        },
+        {
+          "accuracy": 0.848,
+          "precision": 0.8333,
+          "recall": 0.4839,
+          "f1": 0.6122,
+          "roc_auc": 0.8344
+        },
+        {
+          "accuracy": 0.879,
+          "precision": 0.9444,
+          "recall": 0.5484,
+          "f1": 0.6939,
+          "roc_auc": 0.9561
+        },
+        {
+          "accuracy": 0.6825,
+          "precision": 0.3571,
+          "recall": 0.3125,
+          "f1": 0.3333,
+          "roc_auc": 0.6285
+        }
+      ]
+    },
+    "svc": {
+      "name": "SVC (RBF)",
+      "mean": {
+        "accuracy": 0.7889,
+        "precision": 0.6303,
+        "recall": 0.4556,
+        "f1": 0.5182,
+        "roc_auc": 0.8099
+      },
+      "std": {
+        "accuracy": 0.0292,
+        "precision": 0.1234,
+        "recall": 0.0685,
+        "f1": 0.0413,
+        "roc_auc": 0.0685
+      },
+      "pooled_oof": {
+        "accuracy": 0.7888,
+        "precision": 0.6017,
+        "recall": 0.4551,
+        "f1": 0.5182,
+        "roc_auc": 0.8038
+      },
+      "per_fold": [
+        {
+          "accuracy": 0.752,
+          "precision": 0.5,
+          "recall": 0.5484,
+          "f1": 0.5231,
+          "roc_auc": 0.8245
+        },
+        {
+          "accuracy": 0.832,
+          "precision": 0.8571,
+          "recall": 0.3871,
+          "f1": 0.5333,
+          "roc_auc": 0.8562
+        },
+        {
+          "accuracy": 0.792,
+          "precision": 0.6087,
+          "recall": 0.4516,
+          "f1": 0.5185,
+          "roc_auc": 0.801
+        },
+        {
+          "accuracy": 0.8065,
+          "precision": 0.64,
+          "recall": 0.5161,
+          "f1": 0.5714,
+          "roc_auc": 0.8831
+        },
+        {
+          "accuracy": 0.7619,
+          "precision": 0.5455,
+          "recall": 0.375,
+          "f1": 0.4444,
+          "roc_auc": 0.6848
+        }
+      ]
+    },
+    "mlp": {
+      "name": "PyTorch MLP",
+      "mean": {
+        "accuracy": 0.7857,
+        "precision": 0.5624,
+        "recall": 0.7379,
+        "f1": 0.6341,
+        "roc_auc": 0.8627
+      },
+      "std": {
+        "accuracy": 0.0427,
+        "precision": 0.0747,
+        "recall": 0.0764,
+        "f1": 0.0543,
+        "roc_auc": 0.0684
+      },
+      "pooled_oof": {
+        "accuracy": 0.7856,
+        "precision": 0.5529,
+        "recall": 0.7372,
+        "f1": 0.6319,
+        "roc_auc": 0.8576
+      },
+      "per_fold": [
+        {
+          "accuracy": 0.76,
+          "precision": 0.5102,
+          "recall": 0.8065,
+          "f1": 0.625,
+          "roc_auc": 0.8432
+        },
+        {
+          "accuracy": 0.84,
+          "precision": 0.6667,
+          "recall": 0.7097,
+          "f1": 0.6875,
+          "roc_auc": 0.9224
+        },
+        {
+          "accuracy": 0.824,
+          "precision": 0.6286,
+          "recall": 0.7097,
+          "f1": 0.6667,
+          "roc_auc": 0.8991
+        },
+        {
+          "accuracy": 0.7823,
+          "precision": 0.5417,
+          "recall": 0.8387,
+          "f1": 0.6582,
+          "roc_auc": 0.9116
+        },
+        {
+          "accuracy": 0.7222,
+          "precision": 0.4651,
+          "recall": 0.625,
+          "f1": 0.5333,
+          "roc_auc": 0.7374
+        }
+      ]
+    }
+  },
+  "seed_check_untuned_mean_min_max": {
+    "mlp": {
+      "recall": [
+        0.7049,
+        0.6298,
+        0.7577
+      ],
+      "f1": [
+        0.5913,
+        0.5404,
+        0.6356
+      ]
+    },
+    "logreg": {
+      "recall": [
+        0.6476,
+        0.6476,
+        0.6476
+      ],
+      "f1": [
+        0.5579,
+        0.5579,
+        0.5579
+      ]
+    }
+  }
+}

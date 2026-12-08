@@ -1,0 +1,190 @@
+{
+  "model": "PyTorch MLP with tuned params {'clf__hidden': 32, 'clf__lr': 0.01, 'clf__weight_decay': 0.01} (fixed, not re-tuned per cell)",
+  "evaluation": "mean over the 5 baseline sequence-grouped folds (then over 5 training seeds for the MLP); threshold 0.5",
+  "caveat": "hyperparameters were selected on these same folds, so absolute levels are optimistic; compare cells with each other (see tuning_results.json for the unbiased nested estimate)",
+  "removed_features": {
+    "b_without_missingness": [
+      "missing_rate",
+      "longest_missing_run_s"
+    ],
+    "c_without_speed_velocity": [
+      "hip_vel_max_drop",
+      "hip_vel_mean",
+      "kp_speed_mean",
+      "kp_speed_max"
+    ]
+  },
+  "axis1_feature_set": {
+    "a_all_features": {
+      "n_windows": 625,
+      "fall_windows": 156,
+      "n_features": 14,
+      "seeds": 5,
+      "recall": 0.7599,
+      "recall_seed_range": [
+        0.7254,
+        0.8151
+      ],
+      "f1": 0.6246,
+      "f1_seed_range": [
+        0.5856,
+        0.647
+      ],
+      "precision": 0.5438,
+      "precision_seed_range": [
+        0.4978,
+        0.5861
+      ],
+      "roc_auc": 0.852,
+      "roc_auc_seed_range": [
+        0.8352,
+        0.8687
+      ]
+    },
+    "b_without_missingness": {
+      "n_windows": 625,
+      "fall_windows": 156,
+      "n_features": 12,
+      "seeds": 5,
+      "recall": 0.7611,
+      "recall_seed_range": [
+        0.7248,
+        0.8024
+      ],
+      "f1": 0.6463,
+      "f1_seed_range": [
+        0.6123,
+        0.6855
+      ],
+      "precision": 0.569,
+      "precision_seed_range": [
+        0.5355,
+        0.6357
+      ],
+      "roc_auc": 0.852,
+      "roc_auc_seed_range": [
+        0.8415,
+        0.8634
+      ]
+    },
+    "c_without_speed_velocity": {
+      "n_windows": 625,
+      "fall_windows": 156,
+      "n_features": 10,
+      "seeds": 5,
+      "recall": 0.6761,
+      "recall_seed_range": [
+        0.6361,
+        0.726
+      ],
+      "f1": 0.5649,
+      "f1_seed_range": [
+        0.5557,
+        0.5793
+      ],
+      "precision": 0.4958,
+      "precision_seed_range": [
+        0.469,
+        0.5438
+      ],
+      "roc_auc": 0.806,
+      "roc_auc_seed_range": [
+        0.793,
+        0.8182
+      ]
+    }
+  },
+  "axis2_window_length": {
+    "15_frames": {
+      "window_frames": 15,
+      "stride_frames": 7,
+      "seconds": 0.5,
+      "n_windows": 1367,
+      "fall_windows": 368,
+      "n_features": 14,
+      "seeds": 5,
+      "recall": 0.6766,
+      "recall_seed_range": [
+        0.5896,
+        0.7179
+      ],
+      "f1": 0.5546,
+      "f1_seed_range": [
+        0.5247,
+        0.583
+      ],
+      "precision": 0.4802,
+      "precision_seed_range": [
+        0.4684,
+        0.4926
+      ],
+      "roc_auc": 0.7761,
+      "roc_auc_seed_range": [
+        0.7457,
+        0.7961
+      ]
+    },
+    "30_frames": {
+      "window_frames": 30,
+      "stride_frames": 15,
+      "seconds": 1.0,
+      "n_windows": 625,
+      "fall_windows": 156,
+      "n_features": 14,
+      "seeds": 5,
+      "recall": 0.7599,
+      "recall_seed_range": [
+        0.7254,
+        0.8151
+      ],
+      "f1": 0.6246,
+      "f1_seed_range": [
+        0.5856,
+        0.647
+      ],
+      "precision": 0.5438,
+      "precision_seed_range": [
+        0.4978,
+        0.5861
+      ],
+      "roc_auc": 0.852,
+      "roc_auc_seed_range": [
+        0.8352,
+        0.8687
+      ]
+    },
+    "60_frames": {
+      "window_frames": 60,
+      "stride_frames": 30,
+      "seconds": 2.0,
+      "n_windows": 287,
+      "fall_windows": 59,
+      "n_features": 14,
+      "seeds": 5,
+      "recall": 0.7667,
+      "recall_seed_range": [
+        0.7091,
+        0.847
+      ],
+      "f1": 0.687,
+      "f1_seed_range": [
+        0.661,
+        0.7379
+      ],
+      "precision": 0.6508,
+      "precision_seed_range": [
+        0.6218,
+        0.6835
+      ],
+      "roc_auc": 0.9004,
+      "roc_auc_seed_range": [
+        0.8925,
+        0.9124
+      ]
+    }
+  },
+  "headline_missingness_delta": {
+    "recall": 0.0012,
+    "f1": 0.0217
+  }
+}

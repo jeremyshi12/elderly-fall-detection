@@ -4,7 +4,7 @@
 
 | Tool | How it was used |
 | --- | --- |
-| Claude Code (Anthropic) | Local shell/git/build work: generated the initial repository skeleton (directory structure, placeholder docs, `.gitignore`), set up the venv, measured and downloaded the datasets, and wrote `src/extract_pose.py`, `src/fetch_urfall.py`, `src/fetch_upfall.py`, `src/build_features.py`, `src/train_baseline.py` and `models/download_pose_model.sh`, plus the docs in `docs/`. |
+| Claude Code (Anthropic) | Local shell/git/build work: generated the initial repository skeleton (directory structure, placeholder docs, `.gitignore`), set up the venv, measured and downloaded the datasets, and wrote `src/extract_pose.py`, `src/fetch_urfall.py`, `src/fetch_upfall.py`, `src/build_features.py`, `src/train_baseline.py`, `src/modeling.py`, `src/train_models.py`, `src/ablation.py`, `src/error_analysis.py`, `src/upfall_check.py` and `models/download_pose_model.sh`, plus the docs in `docs/` and the figures in `results/`. |
 | Muse | Planning, task commands, and review. |
 
 _TODO: Add every further use of AI tools, with what was generated and what was modified by hand._
@@ -12,7 +12,7 @@ _TODO: Add every further use of AI tools, with what was generated and what was m
 ## Datasets
 
 - **UR Fall Detection Dataset** (University of Rzeszów) — http://fenix.ur.edu.pl/~mkepski/ds/uf.html
-  - Used: all 70 camera-0 RGB sequences (30 falls, 40 ADL) for the baseline, plus `fall-01`/`adl-01` for the pose sanity check. Not redistributed in this repo; see the dataset page for usage terms.
+  - Used: all 70 camera-0 RGB sequences (30 falls, 40 ADL) for training and evaluation, plus `fall-01`/`adl-01` for the pose sanity check. The per-frame posture annotation `urfall-cam0-falls.csv` from the same page is used only in the error analysis, never for training. Not redistributed in this repo; see the dataset page for usage terms.
   - Citation: B. Kwolek and M. Kepski, "Human fall detection on embedded platform using depth maps and wireless accelerometer," *Computer Methods and Programs in Biomedicine*, vol. 117, no. 3, pp. 489–501, 2014.
 
 - **UP-Fall Detection Dataset** (Universidad Panamericana) — https://sites.google.com/up.edu.mx/har-up/
@@ -31,7 +31,8 @@ _TODO: Add every further use of AI tools, with what was generated and what was m
   - **Full** (`pose_landmarker_full.task`): the default model.
   - **Lite** (`pose_landmarker_lite.task`): optional via `--model`; used only for the comparison in `docs/pose_model_comparison.md`.
 - **OpenCV** (`opencv-contrib-python` 5.1.0.95, Apache 2.0) — https://opencv.org — frame/video I/O and drawing pose overlays only.
-- **scikit-learn** 1.9.1 (BSD-3) — https://scikit-learn.org — `StandardScaler`, `LogisticRegression`, `Pipeline`, `StratifiedGroupKFold`, metrics. Models are saved with `joblib`, which ships with scikit-learn.
+- **scikit-learn** 1.9.1 (BSD-3) — https://scikit-learn.org — `StandardScaler`, `LogisticRegression`, `RandomForestClassifier`, `SVC`, `Pipeline`, `StratifiedGroupKFold`, `GridSearchCV`, `permutation_importance`, metrics. Models are saved with `joblib`, which ships with scikit-learn.
+- **PyTorch** 2.15.0 (BSD-3) — https://pytorch.org — only for the custom MLP in `src/modeling.py` (`nn.Linear`, `nn.Dropout`, `BCEWithLogitsLoss`, Adam).
 - **NumPy** 2.4.6, **pandas** 3.1.2 (BSD-3) — feature computation and data handling.
 - **matplotlib** 3.11.2 (PSF-based license) — confusion matrix plot.
 

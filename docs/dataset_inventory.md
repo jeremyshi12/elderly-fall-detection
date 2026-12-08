@@ -72,6 +72,7 @@ Sizes were read from Drive's response for each file without downloading (863 fil
 
 - **42 / 187 trials extracted**: A1 and A2 for all 17 subjects, A3 for 7 subjects, and the A9 format-check trial (S1). 7,561 frames, 7,265 with pose (96.1%).
 - **Blocked by Google Drive's download quota.** After about 4 GB, Drive started answering almost every file with "Too many users have viewed or downloaded this file recently … it may take up to 24 hours". This is Drive's limit, not a broken link; files that are blocked one minute can be served later. `src/fetch_upfall.py` defers blocked trials and retries every 30 minutes with one worker, and stops a retry pass after 3 quota hits in a row so it does not keep requesting files.
+- **Still 42 / 187 at the Step 3C run (02:10):** the provisional external check in [`model_comparison.md`](model_comparison.md) uses these 42 trials.
 - **Time gate:** if extraction is not complete by 12:00 on 2026-12-08, it stops expanding, and whatever has been extracted is used only as external validation; the project moves on to Step 3C with the UR Fall baseline. Final UP-Fall counts (trials, windows, fall:ADL ratio, per-subject detection) will be added here when extraction ends.
 
 ## UP-Fall 3D skeletons, Zenodo 12773013 (not used)

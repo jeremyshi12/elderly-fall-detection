@@ -1,0 +1,35 @@
+{
+  "winner_permutation_importance_roc_auc_drop": {
+    "bbox_aspect_max": 0.1553,
+    "hip_vel_mean": 0.1428,
+    "hip_vel_max_drop": 0.1055,
+    "kp_speed_mean": 0.0721,
+    "hip_height_max": 0.0526,
+    "kp_speed_max": 0.0506,
+    "torso_angle_mean": 0.0497,
+    "hip_height_mean": 0.0459,
+    "torso_angle_max": 0.028,
+    "hip_height_min": 0.0274,
+    "hip_height_std": 0.0262,
+    "missing_rate": 0.0223,
+    "longest_missing_run_s": 0.0174,
+    "bbox_aspect_mean": 0.0126
+  },
+  "logreg_standardized_coefficients": {
+    "bbox_aspect_max": 2.7639,
+    "hip_height_max": -2.6023,
+    "missing_rate": -2.3492,
+    "longest_missing_run_s": 2.0051,
+    "bbox_aspect_mean": -1.7708,
+    "hip_vel_mean": 1.595,
+    "hip_vel_max_drop": -1.5489,
+    "hip_height_mean": 1.4786,
+    "kp_speed_mean": -1.3609,
+    "hip_height_std": 1.069,
+    "kp_speed_max": 1.0255,
+    "hip_height_min": 0.66,
+    "torso_angle_max": 0.5157,
+    "torso_angle_mean": -0.4242
+  },
+  "note": "positive coefficient = pushes toward fall"
+}

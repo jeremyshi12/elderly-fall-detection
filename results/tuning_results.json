@@ -1,0 +1,316 @@
+{
+  "evaluation": "nested CV: outer = the 5 baseline folds; inner = StratifiedGroupKFold(4) by sequence within each outer training fold; final params chosen by GridSearchCV over the 5 baseline folds on all windows",
+  "winner": "mlp",
+  "best_model_path": "models/best_model.joblib",
+  "feature_order": [
+    "hip_height_mean",
+    "hip_height_min",
+    "hip_height_max",
+    "hip_height_std",
+    "hip_vel_max_drop",
+    "hip_vel_mean",
+    "torso_angle_mean",
+    "torso_angle_max",
+    "bbox_aspect_mean",
+    "bbox_aspect_max",
+    "kp_speed_mean",
+    "kp_speed_max",
+    "missing_rate",
+    "longest_missing_run_s"
+  ],
+  "models": {
+    "logreg": {
+      "grid": {
+        "clf__C": [
+          0.01,
+          0.1,
+          1,
+          10
+        ]
+      },
+      "refit_metric": "f1",
+      "best_params_per_outer_fold": [
+        {
+          "clf__C": 10
+        },
+        {
+          "clf__C": 10
+        },
+        {
+          "clf__C": 10
+        },
+        {
+          "clf__C": 1
+        },
+        {
+          "clf__C": 10
+        }
+      ],
+      "final_best_params": {
+        "clf__C": 10
+      },
+      "final_grid_scores": [
+        {
+          "params": {
+            "clf__C": 0.01
+          },
+          "mean_f1": 0.4316,
+          "mean_recall": 0.4942,
+          "mean_roc_auc": 0.7257
+        },
+        {
+          "params": {
+            "clf__C": 0.1
+          },
+          "mean_f1": 0.5033,
+          "mean_recall": 0.5962,
+          "mean_roc_auc": 0.7859
+        },
+        {
+          "params": {
+            "clf__C": 1
+          },
+          "mean_f1": 0.5579,
+          "mean_recall": 0.6476,
+          "mean_roc_auc": 0.8056
+        },
+        {
+          "params": {
+            "clf__C": 10
+          },
+          "mean_f1": 0.576,
+          "mean_recall": 0.6792,
+          "mean_roc_auc": 0.812
+        }
+      ],
+      "untuned": {
+        "accuracy": 0.7423,
+        "precision": 0.4965,
+        "recall": 0.6476,
+        "f1": 0.5579,
+        "roc_auc": 0.8056
+      },
+      "tuned_nested": {
+        "accuracy": 0.7455,
+        "precision": 0.5005,
+        "recall": 0.6728,
+        "f1": 0.5698,
+        "roc_auc": 0.8092
+      },
+      "tuned_nested_std": {
+        "accuracy": 0.0376,
+        "precision": 0.0528,
+        "recall": 0.07,
+        "f1": 0.0351,
+        "roc_auc": 0.0282
+      },
+      "delta_tuned_minus_untuned": {
+        "accuracy": 0.0032,
+        "precision": 0.004,
+        "recall": 0.0252,
+        "f1": 0.0119,
+        "roc_auc": 0.0036
+      }
+    },
+    "mlp": {
+      "grid": {
+        "clf__hidden": [
+          16,
+          32,
+          64
+        ],
+        "clf__lr": [
+          0.001,
+          0.01
+        ],
+        "clf__weight_decay": [
+          0.0001,
+          0.01
+        ]
+      },
+      "refit_metric": "f1",
+      "best_params_per_outer_fold": [
+        {
+          "clf__hidden": 64,
+          "clf__lr": 0.01,
+          "clf__weight_decay": 0.01
+        },
+        {
+          "clf__hidden": 16,
+          "clf__lr": 0.01,
+          "clf__weight_decay": 0.01
+        },
+        {
+          "clf__hidden": 16,
+          "clf__lr": 0.01,
+          "clf__weight_decay": 0.01
+        },
+        {
+          "clf__hidden": 64,
+          "clf__lr": 0.01,
+          "clf__weight_decay": 0.01
+        },
+        {
+          "clf__hidden": 32,
+          "clf__lr": 0.001,
+          "clf__weight_decay": 0.01
+        }
+      ],
+      "final_best_params": {
+        "clf__hidden": 32,
+        "clf__lr": 0.01,
+        "clf__weight_decay": 0.01
+      },
+      "final_grid_scores": [
+        {
+          "params": {
+            "clf__hidden": 16,
+            "clf__lr": 0.001,
+            "clf__weight_decay": 0.0001
+          },
+          "mean_f1": 0.5907,
+          "mean_recall": 0.6865,
+          "mean_roc_auc": 0.8382
+        },
+        {
+          "params": {
+            "clf__hidden": 16,
+            "clf__lr": 0.001,
+            "clf__weight_decay": 0.01
+          },
+          "mean_f1": 0.6156,
+          "mean_recall": 0.7058,
+          "mean_roc_auc": 0.8384
+        },
+        {
+          "params": {
+            "clf__hidden": 16,
+            "clf__lr": 0.01,
+            "clf__weight_decay": 0.0001
+          },
+          "mean_f1": 0.6255,
+          "mean_recall": 0.725,
+          "mean_roc_auc": 0.8576
+        },
+        {
+          "params": {
+            "clf__hidden": 16,
+            "clf__lr": 0.01,
+            "clf__weight_decay": 0.01
+          },
+          "mean_f1": 0.6283,
+          "mean_recall": 0.6988,
+          "mean_roc_auc": 0.8526
+        },
+        {
+          "params": {
+            "clf__hidden": 32,
+            "clf__lr": 0.001,
+            "clf__weight_decay": 0.0001
+          },
+          "mean_f1": 0.6341,
+          "mean_recall": 0.7379,
+          "mean_roc_auc": 0.8627
+        },
+        {
+          "params": {
+            "clf__hidden": 32,
+            "clf__lr": 0.001,
+            "clf__weight_decay": 0.01
+          },
+          "mean_f1": 0.6403,
+          "mean_recall": 0.7442,
+          "mean_roc_auc": 0.8579
+        },
+        {
+          "params": {
+            "clf__hidden": 32,
+            "clf__lr": 0.01,
+            "clf__weight_decay": 0.0001
+          },
+          "mean_f1": 0.6097,
+          "mean_recall": 0.7573,
+          "mean_roc_auc": 0.8482
+        },
+        {
+          "params": {
+            "clf__hidden": 32,
+            "clf__lr": 0.01,
+            "clf__weight_decay": 0.01
+          },
+          "mean_f1": 0.647,
+          "mean_recall": 0.8151,
+          "mean_roc_auc": 0.8687
+        },
+        {
+          "params": {
+            "clf__hidden": 64,
+            "clf__lr": 0.001,
+            "clf__weight_decay": 0.0001
+          },
+          "mean_f1": 0.5786,
+          "mean_recall": 0.6669,
+          "mean_roc_auc": 0.8382
+        },
+        {
+          "params": {
+            "clf__hidden": 64,
+            "clf__lr": 0.001,
+            "clf__weight_decay": 0.01
+          },
+          "mean_f1": 0.6023,
+          "mean_recall": 0.6994,
+          "mean_roc_auc": 0.8524
+        },
+        {
+          "params": {
+            "clf__hidden": 64,
+            "clf__lr": 0.01,
+            "clf__weight_decay": 0.0001
+          },
+          "mean_f1": 0.6191,
+          "mean_recall": 0.7835,
+          "mean_roc_auc": 0.8624
+        },
+        {
+          "params": {
+            "clf__hidden": 64,
+            "clf__lr": 0.01,
+            "clf__weight_decay": 0.01
+          },
+          "mean_f1": 0.6092,
+          "mean_recall": 0.7639,
+          "mean_roc_auc": 0.8607
+        }
+      ],
+      "untuned": {
+        "accuracy": 0.7857,
+        "precision": 0.5624,
+        "recall": 0.7379,
+        "f1": 0.6341,
+        "roc_auc": 0.8627
+      },
+      "tuned_nested": {
+        "accuracy": 0.784,
+        "precision": 0.583,
+        "recall": 0.7312,
+        "f1": 0.6324,
+        "roc_auc": 0.8579
+      },
+      "tuned_nested_std": {
+        "accuracy": 0.0559,
+        "precision": 0.1235,
+        "recall": 0.1203,
+        "f1": 0.0575,
+        "roc_auc": 0.0584
+      },
+      "delta_tuned_minus_untuned": {
+        "accuracy": -0.0017,
+        "precision": 0.0206,
+        "recall": -0.0067,
+        "f1": -0.0017,
+        "roc_auc": -0.0048
+      }
+    }
+  }
+}

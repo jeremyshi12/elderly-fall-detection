@@ -83,3 +83,32 @@ Exact commands run, from the repo root (the Full pose model must already be in `
 ```
 
 Outputs: `results/baseline_metrics.json`, `results/baseline_confusion_matrix.png`, and the refit pipeline at **`models/baseline.joblib`** (gitignored; rerun the last command to recreate it). Load it with `joblib.load("models/baseline.joblib")`; it expects the 14 feature columns listed in `results/baseline_metrics.json`, in that order.
+
+## Step 3C: Model Comparison, Tuning, Ablation, Error Analysis
+
+Results: [docs/model_comparison.md](docs/model_comparison.md), [docs/ablation.md](docs/ablation.md), [docs/error_analysis.md](docs/error_analysis.md). All runs are deterministic (fixed seeds); rerunning gives byte-identical JSON.
+
+```bash
+# Part A + B + D: compare LR / RF / SVC / PyTorch MLP on the baseline folds, nested GridSearchCV,
+# feature importance; refits the tuned winner -> models/best_model.joblib (gitignored)
+.venv/bin/python src/train_models.py
+
+# Part C: ablation (rebuild 15- and 60-frame windows first)
+.venv/bin/python src/build_features.py --datasets urfall --window 15 \
+  --output data/processed/windows_w15.csv --summary data/processed/windows_w15_summary.json
+.venv/bin/python src/build_features.py --datasets urfall --window 60 \
+  --output data/processed/windows_w60.csv --summary data/processed/windows_w60_summary.json
+.venv/bin/python src/ablation.py
+
+# Part E: error analysis (uses UR Fall's per-frame posture annotation, for analysis only)
+mkdir -p data/urfall_meta
+curl -sSL -o data/urfall_meta/urfall-cam0-falls.csv https://fenix.ur.edu.pl/~mkepski/ds/data/urfall-cam0-falls.csv
+.venv/bin/python src/error_analysis.py
+
+# Part F: UP-Fall external check on whatever UP-Fall trials are extracted
+.venv/bin/python src/build_features.py --datasets upfall \
+  --output data/processed/windows_upfall.csv --summary data/processed/windows_upfall_summary.json
+.venv/bin/python src/upfall_check.py
+```
+
+`models/best_model.joblib` is the tuned PyTorch MLP inside a scikit-learn `Pipeline`. Load it with `src/` on the Python path (the MLP class is defined in `src/modeling.py`), then call `model.predict_proba(df[model.feature_names_in_])[:, 1]`.
