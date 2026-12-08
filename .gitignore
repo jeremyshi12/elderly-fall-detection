@@ -24,6 +24,7 @@ data/*
 *.ckpt
 *.onnx
 *.task
+*.joblib
 
 # Python
 __pycache__/
@@ -44,3 +45,4 @@ env/
 !results/*.json
 !results/*.png
 !videos/*.mp4
+!docs/*.csv

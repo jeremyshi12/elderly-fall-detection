@@ -59,3 +59,27 @@ curl -sSL -o models/pose_landmarker_full.task \
 `src/extract_pose.py` also accepts a video file instead of a frame folder. CSV columns: `frame_idx, landmark_id, x, y, z, visibility` (normalized image coordinates) plus `world_x, world_y, world_z` (world landmarks, meters). Full landmark CSVs go to `data/pose/` (gitignored). Only the summary, the overlay, and the 100-frame sample are committed to `results/`.
 
 To use the Lite model instead, download it with `./models/download_pose_model.sh lite` and add `--model models/pose_landmarker_lite.task`. Why Full is the default: [docs/pose_model_comparison.md](docs/pose_model_comparison.md).
+
+## Step 3B: Training Data, Features, Baseline
+
+Datasets and why: [docs/dataset_inventory.md](docs/dataset_inventory.md). Features: [docs/feature_engineering.md](docs/feature_engineering.md). Library rule: [docs/tech_stack.md](docs/tech_stack.md).
+
+Exact commands run, from the repo root (the Full pose model must already be in `models/`, see above):
+
+```bash
+# UR Fall: all 70 camera-0 sequences (~4.5 GB of frames kept in data/urfall/), pose -> data/pose/urfall/
+.venv/bin/python src/fetch_urfall.py --workers 2
+
+# UP-Fall: Camera 1, trial 1, 187 trials (~49.7 GB streamed zip by zip; zips deleted after pose extraction)
+# Resumable; Drive-quota-blocked trials are retried every 30 min until --stop-at.
+# (The first run used --workers 3; it was restarted with these gentler settings after Drive's quota kicked in.)
+.venv/bin/python src/fetch_upfall.py --workers 1 --retry-workers 1 --retry-minutes 30 --stop-at 2026-12-08T12:00
+
+# Window features -> data/processed/windows.csv + results/windows_summary.json
+.venv/bin/python src/build_features.py --datasets urfall
+
+# Baseline: StandardScaler -> LogisticRegression, 5-fold StratifiedGroupKFold grouped by sequence
+.venv/bin/python src/train_baseline.py --dataset urfall
+```
+
+Outputs: `results/baseline_metrics.json`, `results/baseline_confusion_matrix.png`, and the refit pipeline at **`models/baseline.joblib`** (gitignored; rerun the last command to recreate it). Load it with `joblib.load("models/baseline.joblib")`; it expects the 14 feature columns listed in `results/baseline_metrics.json`, in that order.

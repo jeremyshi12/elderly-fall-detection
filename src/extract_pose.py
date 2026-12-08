@@ -13,6 +13,11 @@ tracks the person across frames.
 Frames with no detected pose produce no rows, so gaps in frame_idx mark misses.
 frame_idx is 0-based in sorted filename order (UR Fall file -001.png is frame 0).
 
+A sidecar <output>.frames.csv lists every frame: frame_idx, timestamp_ms,
+pose_detected. Timestamps come from the file names when they are capture times
+(UP-Fall: 2018-07-04T12_21_15.988990.png, irregular ~18 fps); otherwise they
+are frame_idx / --fps (UR Fall: 30 fps) or the video's own frame rate.
+
 Example:
     python src/extract_pose.py data/urfall/fall-01-cam0-rgb \
         --output data/pose/fall-01-cam0-rgb.csv \
@@ -21,6 +26,7 @@ Example:
 
 import argparse
 import csv
+import datetime
 import json
 import re
 import sys
@@ -47,17 +53,32 @@ def natural_key(path):
     return [int(t) if t.isdigit() else t for t in re.split(r"(\d+)", path.name)]
 
 
+def filename_times_ms(files):
+    """Capture times in ms from names like 2018-07-04T12_21_15.988990.png, or None."""
+    try:
+        times = [datetime.datetime.strptime(p.stem, "%Y-%m-%dT%H_%M_%S.%f").timestamp() for p in files]
+    except ValueError:
+        return None
+    out, prev = [], -1
+    for t in times:
+        ms = max(int(round((t - times[0]) * 1000)), prev + 1)  # VIDEO mode needs strictly increasing
+        out.append(ms)
+        prev = ms
+    return out
+
+
 def iter_frames(source, fps):
     """Yield (frame_idx, timestamp_ms, bgr_image) from a frame folder or video file."""
     if source.is_dir():
         files = sorted((p for p in source.iterdir() if p.suffix.lower() in IMAGE_EXTS), key=natural_key)
         if not files:
             sys.exit(f"No image frames found in {source}")
+        times = filename_times_ms(files) or [int(i * 1000 / fps) for i in range(len(files))]
         for i, path in enumerate(files):
             image = cv2.imread(str(path))
             if image is None:
                 sys.exit(f"Could not read frame {path}")
-            yield i, int(i * 1000 / fps), image
+            yield i, times[i], image
     else:
         cap = cv2.VideoCapture(str(source))
         if not cap.isOpened():
@@ -144,13 +165,18 @@ def main():
         sample_writer = csv.writer(sample_file)
         sample_writer.writerow(CSV_HEADER)
 
-    with vision.PoseLandmarker.create_from_options(options) as landmarker, open(args.output, "w", newline="") as f:
+    frames_path = args.output.with_suffix(".frames.csv")
+    with vision.PoseLandmarker.create_from_options(options) as landmarker, \
+            open(args.output, "w", newline="") as f, open(frames_path, "w", newline="") as ff:
         writer = csv.writer(f)
         writer.writerow(CSV_HEADER)
+        frames_writer = csv.writer(ff)
+        frames_writer.writerow(["frame_idx", "timestamp_ms", "pose_detected"])
         for frame_idx, ts_ms, bgr in iter_frames(args.input, args.fps):
             total += 1
             rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
             result = landmarker.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), ts_ms)
+            frames_writer.writerow([frame_idx, ts_ms, int(bool(result.pose_landmarks))])
             if not result.pose_landmarks:
                 continue
             detected += 1

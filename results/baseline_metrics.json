@@ -1,0 +1,212 @@
+{
+  "dataset": "urfall",
+  "model": "Pipeline(StandardScaler -> LogisticRegression(class_weight='balanced', max_iter=1000))",
+  "evaluation": "StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=0), groups = trial_id; metrics on pooled out-of-fold predictions, threshold 0.5",
+  "group_column": "trial_id",
+  "features": [
+    "hip_height_mean",
+    "hip_height_min",
+    "hip_height_max",
+    "hip_height_std",
+    "hip_vel_max_drop",
+    "hip_vel_mean",
+    "torso_angle_mean",
+    "torso_angle_max",
+    "bbox_aspect_mean",
+    "bbox_aspect_max",
+    "kp_speed_mean",
+    "kp_speed_max",
+    "missing_rate",
+    "longest_missing_run_s"
+  ],
+  "n_windows": 625,
+  "fall_windows": 156,
+  "adl_windows": 469,
+  "dropped_windows_with_nan": {
+    "fall": 1,
+    "adl": 74
+  },
+  "headline_fall_recall": 0.6474,
+  "metrics": {
+    "accuracy": 0.7424,
+    "precision": 0.4879,
+    "recall": 0.6474,
+    "f1": 0.5565,
+    "roc_auc": 0.8039
+  },
+  "confusion_matrix": {
+    "labels": [
+      "ADL",
+      "Fall"
+    ],
+    "rows_true_cols_pred": [
+      [
+        363,
+        106
+      ],
+      [
+        55,
+        101
+      ]
+    ]
+  },
+  "per_fold": [
+    {
+      "fold": 0,
+      "test_groups": [
+        "adl-13-cam0-rgb",
+        "adl-14-cam0-rgb",
+        "adl-15-cam0-rgb",
+        "adl-21-cam0-rgb",
+        "adl-22-cam0-rgb",
+        "adl-25-cam0-rgb",
+        "adl-29-cam0-rgb",
+        "adl-37-cam0-rgb",
+        "fall-01-cam0-rgb",
+        "fall-04-cam0-rgb",
+        "fall-11-cam0-rgb",
+        "fall-23-cam0-rgb",
+        "fall-26-cam0-rgb",
+        "fall-28-cam0-rgb"
+      ],
+      "n_train": 500,
+      "n_test": 125,
+      "test_fall_windows": 31,
+      "accuracy": 0.744,
+      "precision": 0.4894,
+      "recall": 0.7419,
+      "f1": 0.5897,
+      "roc_auc": 0.8212
+    },
+    {
+      "fold": 1,
+      "test_groups": [
+        "adl-01-cam0-rgb",
+        "adl-05-cam0-rgb",
+        "adl-11-cam0-rgb",
+        "adl-12-cam0-rgb",
+        "adl-18-cam0-rgb",
+        "adl-28-cam0-rgb",
+        "adl-32-cam0-rgb",
+        "adl-39-cam0-rgb",
+        "fall-07-cam0-rgb",
+        "fall-10-cam0-rgb",
+        "fall-13-cam0-rgb",
+        "fall-15-cam0-rgb",
+        "fall-24-cam0-rgb",
+        "fall-29-cam0-rgb"
+      ],
+      "n_train": 500,
+      "n_test": 125,
+      "test_fall_windows": 31,
+      "accuracy": 0.776,
+      "precision": 0.5429,
+      "recall": 0.6129,
+      "f1": 0.5758,
+      "roc_auc": 0.8411
+    },
+    {
+      "fold": 2,
+      "test_groups": [
+        "adl-04-cam0-rgb",
+        "adl-06-cam0-rgb",
+        "adl-10-cam0-rgb",
+        "adl-16-cam0-rgb",
+        "adl-23-cam0-rgb",
+        "adl-27-cam0-rgb",
+        "adl-31-cam0-rgb",
+        "adl-34-cam0-rgb",
+        "fall-06-cam0-rgb",
+        "fall-09-cam0-rgb",
+        "fall-14-cam0-rgb",
+        "fall-19-cam0-rgb",
+        "fall-20-cam0-rgb",
+        "fall-21-cam0-rgb"
+      ],
+      "n_train": 500,
+      "n_test": 125,
+      "test_fall_windows": 31,
+      "accuracy": 0.784,
+      "precision": 0.5625,
+      "recall": 0.5806,
+      "f1": 0.5714,
+      "roc_auc": 0.8006
+    },
+    {
+      "fold": 3,
+      "test_groups": [
+        "adl-03-cam0-rgb",
+        "adl-07-cam0-rgb",
+        "adl-08-cam0-rgb",
+        "adl-09-cam0-rgb",
+        "adl-24-cam0-rgb",
+        "adl-36-cam0-rgb",
+        "adl-38-cam0-rgb",
+        "adl-40-cam0-rgb",
+        "fall-05-cam0-rgb",
+        "fall-08-cam0-rgb",
+        "fall-12-cam0-rgb",
+        "fall-17-cam0-rgb",
+        "fall-18-cam0-rgb",
+        "fall-30-cam0-rgb"
+      ],
+      "n_train": 501,
+      "n_test": 124,
+      "test_fall_windows": 31,
+      "accuracy": 0.6774,
+      "precision": 0.4118,
+      "recall": 0.6774,
+      "f1": 0.5122,
+      "roc_auc": 0.8051
+    },
+    {
+      "fold": 4,
+      "test_groups": [
+        "adl-02-cam0-rgb",
+        "adl-17-cam0-rgb",
+        "adl-19-cam0-rgb",
+        "adl-20-cam0-rgb",
+        "adl-26-cam0-rgb",
+        "adl-30-cam0-rgb",
+        "adl-33-cam0-rgb",
+        "adl-35-cam0-rgb",
+        "fall-02-cam0-rgb",
+        "fall-03-cam0-rgb",
+        "fall-16-cam0-rgb",
+        "fall-22-cam0-rgb",
+        "fall-25-cam0-rgb",
+        "fall-27-cam0-rgb"
+      ],
+      "n_train": 499,
+      "n_test": 126,
+      "test_fall_windows": 32,
+      "accuracy": 0.7302,
+      "precision": 0.4762,
+      "recall": 0.625,
+      "f1": 0.5405,
+      "roc_auc": 0.76
+    }
+  ],
+  "fold_mean_std": {
+    "accuracy": [
+      0.7423,
+      0.038
+    ],
+    "precision": [
+      0.4966,
+      0.0532
+    ],
+    "recall": [
+      0.6476,
+      0.0565
+    ],
+    "f1": [
+      0.5579,
+      0.0279
+    ],
+    "roc_auc": [
+      0.8056,
+      0.0269
+    ]
+  }
+}
