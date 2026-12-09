@@ -71,7 +71,7 @@ More detail:
 ## Video Links
 
 - [Demo video](https://www.youtube.com/watch?v=5JJJsdG8W9o)
-- Technical walkthrough: _TODO (Jeremy): add the link after recording._
+- [Technical walkthrough](https://youtu.be/cSvKQPG7q3w)
 
 ## Evaluation
 
