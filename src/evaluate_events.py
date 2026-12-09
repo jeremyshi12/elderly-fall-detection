@@ -1,6 +1,6 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
-# See ATTRIBUTION.md.
+# AI attribution: Initial implementation generated with Claude Code.
+# Later changes by Jeremy Shi: cancelled/expired candidates are counted during
+# the single replay pass, without a second full replay. See ATTRIBUTION.md.
 """Step 3D Part B: event-level evaluation of alerts on all 70 UR Fall sequences.
 
 Three alert rules on the same per-window predictions:
@@ -104,8 +104,10 @@ def main():
         naive[seq] = {"label": tl["label"], "alert_times": times}
 
     sm, smc, floor_rule, alert_log = {}, {}, {}, []
+    cancelled_or_expired = 0
     for seq, tl in tls.items():
         _, events = al.run(tl["probs"], tl["times"])
+        cancelled_or_expired += sum(e.outcome in ("cancelled", "expired") for e in events)
         alerts = [e for e in events if e.outcome == "alert"]
         sm[seq] = {"label": tl["label"], "alert_times": [e.end_time_s for e in alerts]}
         frames = [final_watch_frame(tl, e) for e in alerts]
@@ -128,8 +130,7 @@ def main():
     sm_alerts = [a for a in alert_log]
     rows["state_machine"]["alerts_needing_end_of_clip_extrapolation"] = sum(a["extrapolated_past_clip_end"]
                                                                           for a in sm_alerts)
-    rows["state_machine"]["candidates_cancelled_or_expired"] = sum(
-        e.outcome in ("cancelled", "expired") for tl in tls.values() for e in al.run(tl["probs"], tl["times"])[1])
+    rows["state_machine"]["candidates_cancelled_or_expired"] = cancelled_or_expired
     rows["state_machine_clip"]["alerts_vetoed_by_clip"] = {
         "fall": sum(not a["kept_after_clip"] for a in alert_log if a["label"] == "fall"),
         "ADL": sum(not a["kept_after_clip"] for a in alert_log if a["label"] == "ADL")}

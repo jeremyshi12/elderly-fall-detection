@@ -12,3 +12,5 @@ torch==2.15.0
 # transformers: CLIP only (CLIPModel, CLIPProcessor)
 transformers==5.27.0
 jupyter==1.1.1
+# flask: local web UI only (app/web_app.py), not ML
+flask==3.1.3

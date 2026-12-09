@@ -1,15 +1,5 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
-# See ATTRIBUTION.md.
-"""Step 3C Part C: ablation of the tuned winner on two independent axes.
-
-Axis 1, feature set (30-frame windows, the 625 baseline windows and folds):
-  (a) all 14 features, (b) without missingness features, (c) without
-  speed/velocity features.
-Axis 2, window length (all features): 15, 30 and 60 frames, stride = half the
-  window, rebuilt by src/build_features.py --window. Every sequence keeps the
-  fold it has in the baseline, so all rows share the same sequence-level folds.
-
+# AI attribution: Initial implementation generated with Claude Code. See ATTRIBUTION.md.
+"""
 The winner and its tuned hyperparameters come from results/tuning_results.json
 and are held fixed (not re-tuned per cell). An MLP's result moves with its
 random initialization, so for the MLP every cell is run with 5 training seeds

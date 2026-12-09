@@ -1,6 +1,4 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
-# See ATTRIBUTION.md.
+# AI attribution: Initial implementation generated with Claude Code. See ATTRIBUTION.md.
 """Alert state machine on top of per-window fall predictions.
 
 The window classifier answers "does this 1-second window look like a fall?".

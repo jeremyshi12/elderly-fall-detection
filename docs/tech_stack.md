@@ -22,6 +22,7 @@ This file is the canonical copy of the project's library rule, for any tool or c
 | CLIP | Verification layer (`src/clip_verify.py`). CLIP via HuggingFace transformers CLIPModel (class tooling, HW5). open_clip is not allowed. |
 | transformers | Scoped to CLIP only (`CLIPModel`); not for any other model |
 | Jupyter | Notebook exploration |
+| Flask | Local web UI only, not ML (`app/web_app.py`) |
 
 ## Banned
 

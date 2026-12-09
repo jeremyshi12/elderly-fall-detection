@@ -1,5 +1,5 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
+# AI attribution: Initial implementation generated with Claude Code.
+# Later changes by Jeremy Shi: atomic pose-model download (.part then rename).
 # See ATTRIBUTION.md.
 """Extract MediaPipe Pose landmarks from a folder of frames or a video file.
 
@@ -100,7 +100,12 @@ def ensure_model(path):
             sys.exit(f"Model {path} not found and has no known download URL")
         path.parent.mkdir(parents=True, exist_ok=True)
         print(f"Downloading pose model to {path}")
-        urllib.request.urlretrieve(MODEL_URLS[path.stem], path)
+        tmp = path.with_suffix(path.suffix + ".part")  # an interrupted download must never look complete
+        try:
+            urllib.request.urlretrieve(MODEL_URLS[path.stem], tmp)
+            tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
     return path
 
 

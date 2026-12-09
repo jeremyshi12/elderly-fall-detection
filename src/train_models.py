@@ -1,6 +1,6 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
-# See ATTRIBUTION.md.
+# AI attribution: Initial implementation generated with Claude Code.
+# Later changes by Jeremy Shi: dropped the unused OOF dict, reused the Part A
+# runs in the seed check, one summarize() per tuned model. See ATTRIBUTION.md.
 """Step 3C: model comparison (Part A), tuning (Part B), explainability (Part D).
 
 Part A  Logistic regression, random forest, RBF SVC and a PyTorch MLP on the same
@@ -38,7 +38,6 @@ from modeling import (METRICS, MODEL_NAMES, ROOT, baseline_folds, evaluate, fit_
                       make_model, scores, summarize)
 
 RESULTS = ROOT / "results"
-# SVC(probability=True) is deprecated in scikit-learn 1.9 but still supported; kept as specified.
 warnings.filterwarnings("ignore", message="The `probability` parameter was deprecated")
 GRIDS = {
     "logreg": {"clf__C": [0.01, 0.1, 1, 10]},
@@ -49,7 +48,7 @@ GRIDS = {
 SCORING = {"f1": "f1", "recall": "recall", "roc_auc": "roc_auc"}
 REFIT = "f1"  # recall alone rewards calling everything a fall; F1 keeps precision in the objective
 
-# Reference categorical palette, slots 1-4 (validated with the dataviz skill's validator)
+# Reference categorical palette, slots 1-4
 COLORS = {"logreg": "#2a78d6", "rf": "#eb6834", "svc": "#1baf7a", "mlp": "#eda100"}
 INK, INK2, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#fcfcfb"
 
@@ -166,25 +165,27 @@ def main():
     folds = baseline_folds(df)  # asserts identical test sequences to the 3B baseline
 
     # Part A: untuned comparison
-    results, oof = {}, {}
+    results = {}
     for name in MODEL_NAMES:
         prob, per_fold = evaluate(lambda: make_model(name), X, y, folds, fit_params_for(name, groups))
-        results[name], oof[name] = summarize(per_fold, y, prob), prob
+        results[name] = summarize(per_fold, y, prob)
         print(f"A {name:6s} recall {results[name]['mean']['recall']:.3f} f1 {results[name]['mean']['f1']:.3f} "
               f"({time.time() - t0:.0f}s)", flush=True)
     base = json.loads((RESULTS / "baseline_metrics.json").read_text())["fold_mean_std"]
     assert abs(results["logreg"]["mean"]["recall"] - base["recall"][0]) < 1e-3, "logreg differs from baseline"
     winner, runner_up, margin = pick_winner(results)
-    seed_check = {}
-    for name in ("mlp", "logreg"):  # the MLP depends on its random init; LR is deterministic (reference)
-        per_seed = []
-        for seed in range(5):
-            make = (lambda: make_model("mlp", random_state=seed)) if name == "mlp" else (lambda: make_model(name))
-            prob, per_fold = evaluate(make, X, y, folds, fit_params_for(name, groups))
-            per_seed.append(summarize(per_fold, y, prob)["mean"])
-        seed_check[name] = {m: [round(float(np.mean([s[m] for s in per_seed])), 4),
-                                round(float(min(s[m] for s in per_seed)), 4),
-                                round(float(max(s[m] for s in per_seed)), 4)] for m in ("recall", "f1")}
+    # the MLP depends on its random init; LR is deterministic, so its Part A run stands for all
+    # 5 "seeds", and the MLP's seed 0 is exactly the Part A run — only seeds 1-4 are new work
+    logreg_entry = {m: [results["logreg"]["mean"][m]] * 3 for m in ("recall", "f1")}
+    mlp_seeds = [results["mlp"]["mean"]]
+    for seed in range(1, 5):
+        prob, per_fold = evaluate(lambda: make_model("mlp", random_state=seed), X, y, folds,
+                                  fit_params_for("mlp", groups))
+        mlp_seeds.append(summarize(per_fold, y, prob)["mean"])
+    mlp_entry = {m: [round(float(np.mean([s[m] for s in mlp_seeds])), 4),
+                     round(float(min(s[m] for s in mlp_seeds)), 4),
+                     round(float(max(s[m] for s in mlp_seeds)), 4)] for m in ("recall", "f1")}
+    seed_check = {"mlp": mlp_entry, "logreg": logreg_entry}  # key order kept stable in the JSON
     comparison = {
         "data": f"UR Fall, {len(df)} windows ({int(y.sum())} fall / {int((y == 0).sum())} ADL), 14 features",
         "folds": "StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=0) by sequence, identical to 3B",
@@ -202,16 +203,17 @@ def main():
     for name in dict.fromkeys(["logreg", winner]):
         prob, per_fold, chosen, fold_models = nested_tuning(name, X, y, groups, folds)
         final = grid_search(name, folds, df[FEATURES], y, groups)  # DataFrame keeps feature names
+        tuned = summarize(per_fold, y, prob)
         tuning[name] = {
             "grid": GRIDS[name], "refit_metric": REFIT,
             "best_params_per_outer_fold": chosen,
             "final_best_params": final.best_params_,
             "final_grid_scores": grid_table(final),
             "untuned": results[name]["mean"],
-            "tuned_nested": summarize(per_fold, y, prob)["mean"],
-            "tuned_nested_std": summarize(per_fold, y, prob)["std"],
-            "delta_tuned_minus_untuned": {m: round(summarize(per_fold, y, prob)["mean"][m]
-                                                   - results[name]["mean"][m], 4) for m in METRICS},
+            "tuned_nested": tuned["mean"],
+            "tuned_nested_std": tuned["std"],
+            "delta_tuned_minus_untuned": {m: round(tuned["mean"][m] - results[name]["mean"][m], 4)
+                                          for m in METRICS},
         }
         tuned_models[name] = (final.best_estimator_, prob, fold_models)
         print(f"B {name:6s} best {final.best_params_} tuned recall {tuning[name]['tuned_nested']['recall']:.3f} "

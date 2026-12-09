@@ -1,6 +1,7 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
-# See ATTRIBUTION.md.
+# AI attribution: Initial implementation generated with Claude Code; the
+# download/quota handling was debugged and rewritten by Jeremy Shi. Later
+# changes: retry defaults without --stop-at; explicit failure path when curl
+# produces no file. See ATTRIBUTION.md.
 """Download UP-Fall Camera 1 trial-1 zips one by one and extract pose from each.
 
 For each trial: download zip -> integrity check -> unzip frames -> run
@@ -9,7 +10,8 @@ CSV, its .frames.csv sidecar, and a .done marker are kept, in data/pose/upfall/.
 Resumable: trials with a .done marker are skipped, so the script can be rerun.
 Google Drive enforces a per-file download quota ("Too many users have viewed or
 downloaded this file recently", can last up to 24 h). Trials that hit it are
-deferred and retried in later passes, every --retry-minutes, until --stop-at.
+deferred and retried in later passes, every --retry-minutes, until all trials are
+downloaded (or until --stop-at, if given).
 After 3 quota hits in a row a pass stops requesting files, to respect the limit.
 
 Order (project plan): all falls (A1-A5), then A11 + A9, then A6/A7/A8/A10.
@@ -17,7 +19,7 @@ Trials are listed in docs/upfall_measured_sizes.csv (Drive IDs from the
 official UP-Fall site, https://sites.google.com/up.edu.mx/har-up/).
 
 Example:
-    python src/fetch_upfall.py --workers 3 --stop-at 2026-12-08T12:00
+    python src/fetch_upfall.py --workers 3 --retry-workers 2 --retry-minutes 10
 """
 
 import argparse
@@ -71,16 +73,17 @@ def download(row, dest):
     for attempt in range(1, 4):
         subprocess.run(["curl", "-sSL", "--fail", "--retry", "3", "-C", "-", "-o", str(dest),
                         DRIVE_URL.format(row["drive_id"])], check=False)
-        if dest.exists() and size_ok(dest, row) and zipfile.is_zipfile(dest):
+        size = dest.stat().st_size if dest.exists() else 0
+        if size and size_ok(dest, row) and zipfile.is_zipfile(dest):
             with zipfile.ZipFile(dest) as z:
                 if z.testzip() is None:
                     return "ok"
-        size = dest.stat().st_size if dest.exists() else 0
-        quota = size < 100_000 and "Quota exceeded" in dest.read_text(errors="ignore")
+        quota = 0 < size < 100_000 and "Quota exceeded" in dest.read_text(errors="ignore")
         dest.unlink(missing_ok=True)  # an HTML error page or a corrupt file cannot be resumed
         if quota:
             return "quota"
-        log(f"retry {attempt} {row['file_name']}: got {size} bytes, expected ~{row['size_bytes']}")
+        log(f"retry {attempt} {row['file_name']}: got {size} bytes, expected ~{row['size_bytes']}"
+            + (" (curl produced no file)" if not size else ""))
         time.sleep(30 * attempt)
     return "failed"
 

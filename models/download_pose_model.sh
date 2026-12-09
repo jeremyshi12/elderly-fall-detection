@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
+# AI attribution: Initial implementation generated with Claude Code. See ATTRIBUTION.md.
 # Downloads a MediaPipe Pose Landmarker model used by src/extract_pose.py.
 # Official links from https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker
 # Usage: ./models/download_pose_model.sh [full|lite]   (default: full)
-# The .task files are gitignored; run this script (from anywhere) to fetch them.
 set -euo pipefail
 variant="${1:-full}"
 case "$variant" in

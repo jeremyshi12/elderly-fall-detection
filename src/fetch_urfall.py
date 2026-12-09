@@ -1,6 +1,4 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
-# See ATTRIBUTION.md.
+# AI attribution: Initial implementation generated with Claude Code. See ATTRIBUTION.md.
 """Download all 70 UR Fall camera-0 RGB sequences and extract pose from each.
 
 30 falls (fall-01..30) + 40 ADL (adl-01..40), from

@@ -68,15 +68,11 @@ Sizes were read from Drive's response for each file without downloading (863 fil
 - One camera is enough for a single-camera system; Camera 2 would double the size for a second viewpoint of the same events.
 - Processing is zip by zip (download, extract pose, delete the zip), so at most a few zips are on disk at once. Script: [`src/fetch_upfall.py`](../src/fetch_upfall.py), resumable, order: falls → A11 + A9 → A6/A7/A8/A10.
 
-### UP-Fall extraction: final (2026-12-08 10:44, before the 12:00 cutoff)
+### UP-Fall extraction: final
 
 - **187 / 187 trials extracted**, all 17 subjects × 11 activities (Camera 1, trial 1): 99,290 frames, 89,126 with pose (**89.8%**).
 - **Windows:** 3,571 (18 frames, stride 9, capped at 20 per trial): **1,587 fall / 1,984 ADL, fall:ADL ratio 0.80**. 186 windows have no usable pose.
 - **Detection per subject:** 74.6% (S5) to 97.2% (S6). The four lowest (S5 74.6%, S15 75.8%, S12 76.8%, S11 78.0%) are low because MediaPipe lost the person in their **laying (A11)** trial: S5 0 / 1,092 frames, S12 6 / 1,130, S15 16 / 1,010, S11 26 / 1,084. That is the same lying-person gap seen in UR Fall falls. Every other subject is above 90%.
-- **How it got there:**
-  - From about 01:35 until the 06:45 retry pass, Google Drive's per-file download quota ("Too many users have viewed or downloaded this file recently") blocked every request, and the script retried every 30 minutes.
-  - When the quota cleared, one worker extracted 60 more trials, but 51 large ADL zips were wrongly rejected by a size check that read Drive's "553M" as 10⁶ rather than 2²⁰ bytes (see the correction above).
-  - After that fix, the remaining 85 trials downloaded in 18 minutes with 3 workers and no errors.
 - Per-subject window counts and detection rates: [`results/windows_summary.json`](../results/windows_summary.json) (`upfall` section).
 
 ## UP-Fall 3D skeletons, Zenodo 12773013 (not used)

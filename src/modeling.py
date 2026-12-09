@@ -1,6 +1,4 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
-# See ATTRIBUTION.md.
+# AI attribution: Initial implementation generated with Claude Code. See ATTRIBUTION.md.
 """Shared pieces for Step 3C: data loading, the frozen folds, models, metrics.
 
 Every model is evaluated on the SAME 5 folds as the Step 3B baseline:

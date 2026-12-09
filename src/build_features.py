@@ -1,6 +1,4 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
-# See ATTRIBUTION.md.
+# AI attribution: Initial implementation generated with Claude Code. See ATTRIBUTION.md.
 """Turn per-frame MediaPipe landmarks into fixed-length window features.
 
 Reads data/pose/<dataset>/*.csv (+ .frames.csv sidecars written by

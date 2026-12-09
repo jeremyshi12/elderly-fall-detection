@@ -1,13 +1,21 @@
 # Attribution
 
-## AI Tools
+## Contributors
 
-| Tool | How it was used |
-| --- | --- |
-| Claude Code (Anthropic) | **Local shell, git and build work:** generated the initial repository skeleton (directory structure, placeholder docs, `.gitignore`), set up the venv and pinned `requirements.txt`, and measured and downloaded the datasets. **Code:** wrote `src/extract_pose.py`, `src/fetch_urfall.py`, `src/fetch_upfall.py`, `src/build_features.py`, `src/train_baseline.py`, `src/modeling.py`, `src/train_models.py`, `src/ablation.py`, `src/error_analysis.py`, `src/upfall_check.py`, `src/alert_logic.py`, `src/evaluate_events.py`, `src/clip_verify.py`, `src/train_upfall.py`, `app/app.py` and `models/download_pose_model.sh`. **Writing:** the text of `README.md`, `SETUP.md` and this file, the docs in `docs/` (including `related_work.md`, whose company descriptions were checked against each company's own website) and the figures in `results/`. |
-| Muse | Planning, task commands, and review. |
+This project was built by Jeremy Shi with AI assistance. Claude Code (Anthropic) generated the initial implementations and the first drafts of the documentation and figures; the contributions below are Jeremy's, in his own words.
 
-Every AI-written script starts with an attribution header. The project author planned each step, set the requirements in the task commands, reviewed and ran all code, and checked the results before they were committed.
+**Jeremy Shi (project author):**
+- I chose the problem, the datasets and the evaluation design, and set the requirements for each step in the task commands.
+- Contributed to `src/extract_pose.py`, `src/fetch_urfall.py`, `src/fetch_upfall.py`, `src/build_features.py`, `src/train_baseline.py`, `src/modeling.py`, `src/train_models.py`, `src/ablation.py`, `src/error_analysis.py`, `src/upfall_check.py`, `src/alert_logic.py`, `src/evaluate_events.py`, `src/clip_verify.py`, `src/train_upfall.py`, `app/app.py` and `models/download_pose_model.sh`, wrote the `FallDetector` methods `add_frame`, `_score_window` and `finish` in `app/app.py` , including the window-emission schedule that keeps live windows aligned with training.
+- I rewrote the download and quota handling in `src/fetch_upfall.py`: I diagnosed Google Drive's per-file quota behaviour, added the deferred-retry passes, and found the MiB-vs-decimal size-check bug that had wrongly rejected 51 zips.
+- For the later changes I diagnosed the issues, specified the fixes, and verified Claude Code's implementations: frame-interval filtering and stream-gap window scheduling in `app/app.py`; the fresh browser session on every camera start and the stale-response guards in `app/templates/web_app.html`; the seed-check reuse in `src/train_models.py`; single-pass cancellation counting in `src/evaluate_events.py`; the curl-failure path in `src/fetch_upfall.py`; the atomic model download in `src/extract_pose.py`.
+- Checks I ran myself: I verified that the two logistic-baseline implementations give identical predictions and metrics on the 625 UR Fall windows.
+
+**Claude Code:** generated the initial implementation of `src/extract_pose.py`, `src/fetch_urfall.py`, `src/fetch_upfall.py`, `src/build_features.py`, `src/train_baseline.py`, `src/modeling.py`, `src/train_models.py`, `src/ablation.py`, `src/error_analysis.py`, `src/upfall_check.py`, `src/alert_logic.py`, `src/evaluate_events.py`, `src/clip_verify.py`, `src/train_upfall.py`, `app/app.py`, `app/web_app.py` (with its page `app/templates/web_app.html`) and `models/download_pose_model.sh`; wrote the first drafts of `README.md`, `SETUP.md`, the docs in `docs/` (including `related_work.md`, whose company descriptions were checked against each company's own website), this file and the figures in `results/`; also did the local shell, git and build work — the initial repository skeleton, the venv and the pinned `requirements.txt`, and the dataset measurement and downloads; executed the later changes from Jeremy's specifications.
+
+**Muse:** planning for the timeline, review tasks, and give feedback on the progress.
+
+Every file starts with a short attribution header pointing here.
 
 ## Datasets
 
@@ -58,5 +66,6 @@ Versions are the ones pinned in `requirements.txt`. Library rule: `docs/tech_sta
 - **NumPy** 2.4.6, **pandas** 3.1.2 (BSD-3) — feature computation and data handling.
 - **matplotlib** 3.11.2 (PSF-based license) — the figures in `results/` (confusion matrix, model comparison, feature importance).
 - **Jupyter** 1.1.1 (BSD-3) — installed for exploration; no notebook is committed.
+- **Flask** 3.1.3 (BSD-3) — https://flask.palletsprojects.com — the local web UI in `app/web_app.py` only; not ML.
 
 No code was copied or adapted from external sources. The libraries and models above are used through their public APIs.

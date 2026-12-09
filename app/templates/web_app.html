@@ -1,0 +1,267 @@
+<!doctype html>
+<!-- AI attribution: Initial implementation generated with Claude Code. 
+<!-- Later changes by Jeremy Shi: fresh browser session on every camera start
+     (new sid, reset timestamps) and stale-response guards in the capture loop.
+     See ATTRIBUTION.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fall Detection</title>
+<style>
+  :root { --ink: #1d2430; --muted: #5b6575; --line: #d9dee6; --bg: #f6f7f9; --card: #ffffff;
+          --normal: #1a8f5f; --watch: #c77700; --alert: #c62828; --suppressed: #6b7280; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 2px; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: 0.9rem; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; background: var(--card);
+         border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+  .tabs button { border: 1px solid var(--line); background: var(--bg); padding: 6px 12px; cursor: pointer; font: inherit; }
+  .tabs button:first-child { border-radius: 6px 0 0 6px; } .tabs button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+  .tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  label { color: var(--muted); font-size: 0.9rem; } select, button { font: inherit; }
+  button.plain { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+  button.plain:disabled { opacity: 0.5; cursor: default; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+  .banner { color: #fff; font-size: 2rem; font-weight: 700; padding: 14px 18px; border-radius: 8px; margin-bottom: 10px; }
+  .banner.normal { background: var(--normal); } .banner.candidate, .banner.watch { background: var(--watch); }
+  .banner.alert { background: var(--alert); } .banner.suppressed { background: var(--suppressed); }
+  .banner.idle { background: var(--muted); }
+  .metrics { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--muted); }
+  .metrics b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .stage { position: relative; display: inline-block; max-width: 100%; background: #000; border-radius: 6px; overflow: hidden; }
+  .stage video { display: block; max-width: 100%; height: auto; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  ol.log { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; font-variant-numeric: tabular-nums; }
+  ol.log li, table.events td { border-top: 1px solid var(--line); padding: 5px 2px; }
+  .k { display: inline-block; min-width: 92px; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
+  .k.alert { color: var(--alert); } .k.suppressed { color: var(--suppressed); } .k.candidate, .k.watch { color: var(--watch); }
+  .k.cancelled, .k.expired, .k.rearmed { color: var(--normal); }
+  .t { color: var(--muted); display: inline-block; min-width: 132px; }
+  table { border-collapse: collapse; width: 100%; } th { text-align: left; color: var(--muted); font-weight: 500; padding: 5px 2px; }
+  table.counts td { padding: 3px 14px 3px 0; } .error { color: var(--alert); font-weight: 600; }
+  .note { color: var(--muted); font-size: 0.85rem; } .hidden { display: none; }
+  a.btn { display: inline-block; padding: 6px 12px; border-radius: 6px; background: var(--ink); color: #fff; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fall Detection</h1>
+  <p class="sub">Local prototype. Decisions come from body-skeleton coordinates{% if use_clip %}; CLIP looks at one frame only when an alert fires{% endif %}. Not a medical device.</p>
+
+  <div class="bar">
+    <div class="tabs"><button type="button" id="tab-live">Live camera</button><button type="button" id="tab-upload">Upload video</button></div>
+    <label>Model
+      <select id="model" name="model" form="upload-form">
+        {% for m in models %}<option value="{{ m }}" {% if m == model %}selected{% endif %}>{{ m }}{% if loop.first %} (UP-Fall, default){% else %} (UR Fall){% endif %}</option>{% endfor %}
+      </select></label>
+    <label>Sensitivity
+      <select id="sensitivity" name="sensitivity" form="upload-form">
+        {% for s, cfg in sensitivities.items() %}<option value="{{ s }}" {% if s == sensitivity %}selected{% endif %}>{{ s }} (threshold {{ cfg.fall_threshold }}, {{ cfg.watch_s|int }} s watch)</option>{% endfor %}
+      </select></label>
+    <button type="button" class="plain" id="reset">Reset</button>
+  </div>
+
+  <!-- LIVE MODE -->
+  <section id="live" class="hidden">
+    <div id="live-banner" class="banner idle">Camera off</div>
+    <div class="card">
+      <div class="metrics">
+        <span>Fall probability <b id="prob">--</b></span>
+        <span>Processing <b id="fps">--</b> fps (model trained at <b id="target-fps">--</b>)</span>
+        <span>Windows <b id="windows">0</b></span>
+        <span>Candidates <b id="candidates">0</b></span>
+        <span>Alerts <b id="alerts">0</b></span>
+        <span>Suppressed <b id="suppressed">0</b></span>
+      </div>
+      <div class="row">
+        <button type="button" class="plain" id="start">Start camera</button>
+        <button type="button" class="plain" id="stop" disabled>Stop</button>
+        <span class="note" id="cam-note">Stand back so your whole body is in view.</span>
+      </div>
+      <div class="stage"><video id="video" autoplay playsinline muted></video><canvas id="overlay"></canvas></div>
+    </div>
+    <div class="card">
+      <strong>Event log</strong> <span class="note">(newest first)</span>
+      <ol class="log" id="log"><li class="note">No events yet.</li></ol>
+    </div>
+  </section>
+
+  <!-- UPLOAD MODE -->
+  <section id="upload" class="hidden">
+    <div class="card">
+      <form id="upload-form" method="post" action="/upload" enctype="multipart/form-data">
+        <div class="row">
+          <input type="file" name="video" accept="video/*" required>
+          <button type="submit" class="plain" id="analyse">Analyse video</button>
+          <span class="note" id="busy"></span>
+        </div>
+      </form>
+      <p class="note">The video is processed on this computer and the uploaded file is deleted when the analysis finishes.</p>
+      {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    </div>
+    {% if result %}
+    <div class="banner {{ result.level }}">{{ result.verdict }}</div>
+    <div class="card">
+      <p><b>{{ result.filename }}</b>, {{ result.duration_s }} s, analysed in {{ result.elapsed_s }} s
+         (model {{ model }}, {{ sensitivity }}, processing up to {{ result.processing_fps|int }} fps)</p>
+      <table class="counts"><tr>
+        <td>Windows <b>{{ result.stats.windows }}</b></td><td>Scored <b>{{ result.stats.windows_scored }}</b></td>
+        <td>Candidates <b>{{ result.stats.candidates }}</b></td><td>Alerts <b>{{ result.stats.alerts }}</b></td>
+        <td>CLIP-suppressed <b>{{ result.stats.suppressed }}</b></td></tr></table>
+      {% if result.stats.windows_scored < result.stats.windows %}<p class="note">{{ result.stats.windows - result.stats.windows_scored }} window(s) had no usable pose and were not scored.</p>{% endif %}
+      {% if result.download %}<p><a class="btn" href="/download/{{ result.download }}">Download annotated MP4</a>
+        <span class="note">skeleton and state banner burned in</span></p>{% endif %}
+    </div>
+    <div class="card">
+      <strong>Events</strong>
+      {% if result.rows %}
+      <table class="events"><tr><th>Video time</th><th>Event</th><th></th></tr>
+        {% for r in result.rows %}<tr><td class="t">{{ "%.2f"|format(r.t_s) }} s</td><td><span class="k {{ r.kind }}">{{ r.kind }}</span></td>
+          <td>{{ r.text }}{% if r.held %} <span class="note">(after the video ended: last state held)</span>{% endif %}</td></tr>{% endfor %}
+      </table>
+      {% if result.held %}<p class="note">The video ended during a watch, so the last state was held until the watch would end (the same end-of-clip rule as the offline evaluation).</p>{% endif %}
+      {% else %}<p class="note">No candidates: every window stayed below the fall threshold.</p>{% endif %}
+    </div>
+    {% endif %}
+  </section>
+</main>
+
+<script>
+(() => {
+  const CONNECTIONS = {{ connections|tojson }};
+  const MODEL_FPS = {{ model_fps|tojson }};
+  const $ = (id) => document.getElementById(id);
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  let sid = newId(), stream = null, running = false, t0 = 0, wall0 = 0, targetFps = MODEL_FPS[$("model").value];
+  const capture = document.createElement("canvas");
+
+  // ---- mode tabs
+  function setMode(mode) {
+    $("live").classList.toggle("hidden", mode !== "live");
+    $("upload").classList.toggle("hidden", mode !== "upload");
+    $("tab-live").classList.toggle("on", mode === "live");
+    $("tab-upload").classList.toggle("on", mode === "upload");
+    if (mode !== "live") stopCamera();
+  }
+  $("tab-live").onclick = () => setMode("live");
+  $("tab-upload").onclick = () => setMode("upload");
+  setMode({{ mode|tojson }});
+
+  // ---- reset: drop the server session and start a fresh one (also on model/sensitivity change)
+  function resetSession() {
+    const fd = new FormData(); fd.append("session", sid);
+    sid = newId(); t0 = performance.now(); wall0 = Date.now();
+    targetFps = MODEL_FPS[$("model").value];
+    $("target-fps").textContent = targetFps;
+    $("prob").textContent = "--"; $("fps").textContent = "--";
+    ["windows", "candidates", "alerts", "suppressed"].forEach((k) => ($(k).textContent = "0"));
+    $("log").innerHTML = '<li class="note">No events yet.</li>';
+    setBanner(running ? "normal" : "idle", running ? "NORMAL" : "Camera off");
+    clearOverlay();
+    fetch("/api/reset", { method: "POST", body: fd }).catch(() => {});
+  }
+  $("reset").onclick = () => {
+    if (!$("upload").classList.contains("hidden") && document.querySelector("#upload .banner")) {
+      location.href = "/?mode=upload";  // clear the upload results
+    } else { resetSession(); }
+  };
+  $("model").onchange = $("sensitivity").onchange = resetSession;
+  $("target-fps").textContent = targetFps;
+
+  // ---- upload: show progress while the server works
+  $("upload-form").onsubmit = () => { $("analyse").disabled = true; $("busy").textContent = "Analysing... this takes roughly as long as the video."; };
+
+  // ---- live camera
+  async function startCamera() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
+    } catch (e) { $("cam-note").textContent = "Camera unavailable: " + e.message; return; }
+    const camera = stream;
+    $("video").srcObject = camera;
+    await $("video").play();
+    if (stream !== camera) return;
+    running = true;
+    $("start").disabled = true;
+    $("stop").disabled = false;
+    resetSession();
+    loop(camera);
+  }
+  function stopCamera() {
+    running = false;
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    stream = null; $("start").disabled = false; $("stop").disabled = true;
+    setBanner("idle", "Camera off"); clearOverlay();
+  }
+  $("start").onclick = startCamera;
+  $("stop").onclick = stopCamera;
+
+  async function loop(camera) {
+    // one frame in flight at a time, at most the model's training fps (the server skips any excess)
+    while (running && stream === camera) {
+      const frameSid = sid;
+      const started = performance.now(), v = $("video");
+      if (v.videoWidth) {
+        const scale = Math.min(1, 640 / v.videoWidth);
+        capture.width = Math.round(v.videoWidth * scale); capture.height = Math.round(v.videoHeight * scale);
+        capture.getContext("2d").drawImage(v, 0, 0, capture.width, capture.height);
+        const blob = await new Promise((r) => capture.toBlob(r, "image/jpeg", 0.85));
+        if (!running || stream !== camera || frameSid !== sid) continue;
+        const fd = new FormData();
+        fd.append("frame", blob, "frame.jpg"); fd.append("session", frameSid);
+        fd.append("t_ms", Math.round(started - t0));
+        fd.append("model", $("model").value); fd.append("sensitivity", $("sensitivity").value);
+        try {
+          const r = await fetch("/api/frame", { method: "POST", body: fd });
+          if (r.ok) {
+            const state = await r.json();
+            if (running && stream === camera && frameSid === sid) render(state);
+          }
+        } catch (e) { $("cam-note").textContent = "Server not reachable: " + e.message; }
+      }
+      const wait = 1000 / targetFps - (performance.now() - started);
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+
+  function setBanner(level, text) { const b = $("live-banner"); b.className = "banner " + level; b.textContent = text; }
+
+  function render(s) {
+    setBanner(s.level, s.banner);
+    $("prob").textContent = s.probability === null ? "--" : s.probability.toFixed(2);
+    $("fps").textContent = s.processing_fps === null ? "--" : s.processing_fps;
+    $("target-fps").textContent = s.target_fps;
+    ["windows", "candidates", "alerts", "suppressed"].forEach((k) => ($(k).textContent = s.stats[k]));
+    drawSkeleton(s.skeleton);
+    const log = $("log");
+    if (!s.events.length) return;
+    log.innerHTML = "";
+    s.events.slice().reverse().forEach((e) => {
+      const li = document.createElement("li");
+      const clock = new Date(wall0 + e.t_s * 1000).toLocaleTimeString();
+      li.innerHTML = `<span class="t">${clock} (t=${e.t_s.toFixed(1)} s)</span><span class="k ${e.kind}">${e.kind}</span> `;
+      li.appendChild(document.createTextNode(e.text));
+      log.appendChild(li);
+    });
+  }
+
+  function clearOverlay() { const c = $("overlay"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }
+  function drawSkeleton(points) {
+    const c = $("overlay"), v = $("video");
+    c.width = v.clientWidth; c.height = v.clientHeight;
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (!points) return;
+    const xy = points.map(([x, y]) => [x * c.width, y * c.height]);
+    ctx.strokeStyle = "#00e676"; ctx.lineWidth = 3;
+    CONNECTIONS.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(...xy[a]); ctx.lineTo(...xy[b]); ctx.stroke(); });
+    ctx.fillStyle = "#ff1744";
+    xy.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 4, 0, 2 * Math.PI); ctx.fill(); });
+  }
+})();
+</script>
+</body>
+</html>

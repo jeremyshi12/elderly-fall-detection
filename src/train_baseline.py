@@ -1,6 +1,4 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
-# See ATTRIBUTION.md.
+# AI attribution: Initial implementation generated with Claude Code. See ATTRIBUTION.md.
 """Baseline fall-vs-ADL classifier: StandardScaler -> LogisticRegression.
 
 Reads data/processed/windows.csv (from src/build_features.py) and evaluates

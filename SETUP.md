@@ -17,7 +17,7 @@ Run everything from the repo root.
 ### 1. Clone
 
 ```bash
-git clone git@github.com:jeremyshi12/elderly-fall-detection.git
+git clone https://github.com/jeremyshi12/elderly-fall-detection.git
 cd elderly-fall-detection
 ```
 
@@ -73,6 +73,7 @@ python app/app.py --source path/to/video.mp4        # a video file
 python app/app.py --source data/urfall/fall-01-cam0-rgb --model models/best_model.joblib   # a frame folder, UR Fall model
 python app/app.py --sensitivity elderly --no-clip   # threshold 0.35, 6 s watch, no CLIP check
 python app/app.py --headless --source path/to/video.mp4   # console log only, no window
+python app/web_app.py                               # web UI (live camera or upload) -> http://127.0.0.1:5000
 ```
 
 On macOS, the first webcam run asks for camera permission for the terminal app. Every option and the assumptions behind it are in [docs/app.md](docs/app.md).
@@ -151,10 +152,8 @@ Exact commands run, from the repo root (the Full pose model must already be in `
 .venv/bin/python src/fetch_urfall.py --workers 2
 
 # UP-Fall: Camera 1, trial 1, 187 trials (~51.7 GB streamed zip by zip; zips deleted after pose extraction)
-# Resumable; Drive-quota-blocked trials are retried every --retry-minutes until --stop-at.
-# Runs used: --workers 3 (01:32), then --workers 1 --retry-minutes 30 while Drive's quota blocked downloads,
-# then this command after the MiB size fix, which finished all 187 trials at 10:44.
-.venv/bin/python src/fetch_upfall.py --workers 3 --retry-workers 2 --retry-minutes 10 --stop-at 2026-12-08T12:00
+# Resumable; Drive-quota-blocked trials are retried every --retry-minutes until all are downloaded.
+.venv/bin/python src/fetch_upfall.py --workers 3 --retry-workers 2 --retry-minutes 10
 
 # Window features -> data/processed/windows.csv + results/windows_summary.json
 .venv/bin/python src/build_features.py --datasets urfall

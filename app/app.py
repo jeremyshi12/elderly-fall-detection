@@ -1,6 +1,7 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
-# See ATTRIBUTION.md.
+# AI attribution: Initial implementation generated with Claude Code; the
+# FallDetector methods add_frame/_score_window/finish are by Jeremy Shi.
+# Later changes by Jeremy Shi: interval filtering and gap-aware window
+# scheduling in add_frame; removed the still-time indicator. See ATTRIBUTION.md.
 """Live fall-detection app: MediaPipe pose -> 1 s window features -> model -> alert state machine -> CLIP check.
 
 Everything reuses the project code: pose from src/extract_pose.py, window features
@@ -8,7 +9,7 @@ from src/build_features.py (the same functions as training), the model loader fr
 src/modeling.py, the state machine from src/alert_logic.py and CLIP from
 src/clip_verify.py. Design notes and assumptions: docs/app.md.
 
-Examples:
+Usage:
     python app/app.py                                          # webcam 0, UP-Fall model
     python app/app.py --source path/to/video.mp4
     python app/app.py --source data/urfall/fall-01-cam0-rgb --model models/best_model.joblib
@@ -49,12 +50,10 @@ SENSITIVITY = {
 # Frame rate each model's training windows were built at; frames above it are skipped so
 # per-frame velocities match training (UR Fall 30 fps, UP-Fall ~18 fps).
 MODEL_FPS = {"best_model.joblib": 30.0, "upfall_model.joblib": 18.0}
-STILL_SPEED = 0.1  # body lengths/s; below this a window counts as "still" (exploratory indicator only)
 COLORS = {al.NORMAL: (60, 160, 60), al.CANDIDATE: (0, 165, 255), al.WATCH: (0, 165, 255), al.ALERT: (40, 40, 220)}
 
 
 def webcam_frames(index=0):
-    """Yield (frame_idx, timestamp_ms, bgr) from a webcam, timestamped by wall-clock time."""
     cap = cv2.VideoCapture(index)
     if not cap.isOpened():
         sys.exit(f"Could not open webcam {index}")
@@ -71,7 +70,6 @@ def webcam_frames(index=0):
 
 
 class FallDetector:
-    """Rolling 1 s window over pose frames -> features -> p_fall -> state machine (+ CLIP at alert time)."""
 
     def __init__(self, model_path, sensitivity="normal", use_clip=True, process_fps=None, log=print):
         self.model, self.features = load_model(model_path)
@@ -90,7 +88,6 @@ class FallDetector:
         self.next_emit = None
         self.prob = None
         self.window_feats = {}
-        self.still_since = None
         self.suppressed = None           # CLIP prompt that suppressed the current alert, if any
         self.stats = {"windows": 0, "windows_scored": 0, "candidates": 0, "alerts": 0, "suppressed": 0}
         self.events = []
@@ -114,7 +111,9 @@ class FallDetector:
             if np.isfinite(seg):
                 self.seg_lengths.append(seg)
         if self.last_t is not None:
-            self.intervals.append(t - self.last_t)
+            interval = t - self.last_t
+            if 0 < interval <= al.STRIDE_S:
+                self.intervals.append(interval)
         self.last_t = t
         self.frames.append((t, xy))
         while self.frames and self.frames[0][0] < t - 2 * al.WINDOW_S:
@@ -128,6 +127,10 @@ class FallDetector:
             self.next_emit = self.frames[0][0] + al.WINDOW_S - 1.5 * dt
         if t + 1e-9 < self.next_emit:
             return False
+        # after a stream gap next_emit is in the past: fast-forward past the missed slots
+        # instead of scoring stale windows back-to-back, then resume on the normal stride
+        while t - self.next_emit > al.STRIDE_S:
+            self.next_emit += al.STRIDE_S
         self.next_emit += al.STRIDE_S
         self._score_window(t, dt, bgr)
         return True
@@ -148,11 +151,6 @@ class FallDetector:
                 row = pd.DataFrame([[feats[f] for f in self.features]], columns=self.features)
                 self.prob = float(self.model.predict_proba(row)[0, 1])
                 self.stats["windows_scored"] += 1
-        speed = self.window_feats.get("kp_speed_mean", np.nan)
-        if np.isfinite(speed) and speed < STILL_SPEED:
-            self.still_since = self.still_since if self.still_since is not None else t
-        else:
-            self.still_since = None
         before = self.sm.state
         resolved = self.sm.step(self.prob, t)
         self._after_step(before, resolved, t, bgr)
@@ -206,20 +204,19 @@ class FallDetector:
             return "FALL ALERT", COLORS[state]
         return "NORMAL", COLORS[state]
 
-    def draw(self, bgr, t):
+    def draw(self, bgr):
         h, w = bgr.shape[:2]
         text, color = self.banner()
         cv2.rectangle(bgr, (0, 0), (w, 34), color, -1)
         cv2.putText(bgr, text, (8, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2, cv2.LINE_AA)
         p = "--" if self.prob is None else f"{self.prob:.2f}"
         speed = self.window_feats.get("kp_speed_mean", np.nan)
-        still = 0.0 if self.still_since is None else t - self.still_since
         lines = [f"p_fall {p}  | mode {self.sensitivity} (thr {self.sm.fall_threshold})  | {self.model_name}",
                  f"windows {self.stats['windows']}  candidates {self.stats['candidates']}  "
                  f"alerts {self.stats['alerts']}  suppressed {self.stats['suppressed']}",
-                 "Exploratory mobility indicators (not a medical assessment):",
-                 f"  mean keypoint speed {speed:.2f} body lengths/s  | still for {still:.1f}s"
-                 if np.isfinite(speed) else "  mean keypoint speed --  | still for --"]
+                 "Exploratory mobility indicator (not a medical assessment):",
+                 f"  mean keypoint speed {speed:.2f} body lengths/s"
+                 if np.isfinite(speed) else "  mean keypoint speed --"]
         # dark translucent panel behind the text (text is drawn once; an outline pass misaligns in OpenCV 5)
         top = h - 12 - 18 * len(lines)
         panel = bgr.copy()
@@ -231,9 +228,20 @@ class FallDetector:
         return bgr
 
 
+def detect_pose(landmarker, bgr, ts_ms):
+    """MediaPipe pose for one BGR frame (VIDEO mode; ts_ms must increase); the 33 landmarks or None."""
+    rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+    result = landmarker.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), ts_ms)
+    return result.pose_landmarks[0] if result.pose_landmarks else None
+
+
 def run(source, model_path=DEFAULT_MODEL, sensitivity="normal", use_clip=True, headless=False, fps=30.0,
-        process_fps=None, quiet=False):
-    """Run the app on one source; returns the detector (stats + event log)."""
+        process_fps=None, quiet=False, on_frame=None):
+    """Run the app on one source; returns the detector (stats + event log).
+
+    on_frame(detector, bgr, landmarks, t), if given, is called for every input frame (including
+    frames skipped for the processing rate), with the latest landmarks; app/web_app.py uses it
+    to write an annotated video."""
     def log(msg):
         if not quiet:
             print(f"[{datetime.datetime.now():%H:%M:%S}] {msg}", flush=True)
@@ -244,22 +252,21 @@ def run(source, model_path=DEFAULT_MODEL, sensitivity="normal", use_clip=True, h
         f"clip={'on' if use_clip else 'off'} processing up to {detector.process_fps:.0f} fps")
     live = str(source).isdigit()
     frames = webcam_frames(int(source)) if live else iter_frames(Path(source), fps)
-    last_bgr, t = None, 0.0
+    last_bgr, landmarks, t = None, None, 0.0
     with make_landmarker() as landmarker:
         for _, ts_ms, bgr in frames:
             t = ts_ms / 1000.0
-            if not detector.want_frame(t):
-                continue
-            rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-            result = landmarker.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), ts_ms)
-            landmarks = result.pose_landmarks[0] if result.pose_landmarks else None
-            detector.add_frame(t, landmarks, bgr.shape[1], bgr.shape[0], bgr)
-            last_bgr = bgr
-            if not headless:
-                shown = draw_skeleton(bgr.copy(), landmarks) if landmarks else bgr.copy()
-                cv2.imshow("Fall detection", detector.draw(shown, t))
-                if cv2.waitKey(1) & 0xFF == ord("q"):
-                    break
+            if detector.want_frame(t):
+                landmarks = detect_pose(landmarker, bgr, ts_ms)
+                detector.add_frame(t, landmarks, bgr.shape[1], bgr.shape[0], bgr)
+                last_bgr = bgr
+                if not headless:
+                    shown = draw_skeleton(bgr.copy(), landmarks) if landmarks else bgr.copy()
+                    cv2.imshow("Fall detection", detector.draw(shown))
+                    if cv2.waitKey(1) & 0xFF == ord("q"):
+                        break
+            if on_frame is not None:
+                on_frame(detector, bgr, landmarks, t)
     if not live and last_bgr is not None:
         detector.finish(t, last_bgr)
     if not headless:

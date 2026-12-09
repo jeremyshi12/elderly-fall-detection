@@ -33,6 +33,8 @@ The idea might still matter on footage where the detector loses fallen people mo
 | **30 frames** (default) | 1.0 s | 625 (156) | 0.760 [0.725–0.815] | 0.625 [0.586–0.647] |
 | 60 frames | 2.0 s | 287 (59) | 0.767 [0.709–0.847] | 0.687 [0.661–0.738] |
 
+**Note on the 60-frame condition:** 3 fall clips contributed no windows and were excluded from this condition's evaluation. `fall-16`, `fall-21` and `fall-22` are only 55–56 frames long, shorter than one 60-frame window. The 60-frame row therefore covers 27 fall clips (and all 40 ADL clips), while the 15- and 30-frame rows cover all 30.
+
 Half-second windows are clearly worse (recall −0.083, F1 −0.070 vs 1 s): they are too short to contain a whole drop-and-land, and velocities over 15 frames are noisier. Going from 1 s to 2 s keeps recall about the same (+0.007, within seed noise) and raises F1 by 0.062, mostly through precision (0.544 → 0.651), because a 2 s window more often contains both the drop and the lying that follows.
 
 The 2 s numbers rest on far fewer windows (287, only 59 falls), and the longer window delays an alert. Each is a reason to keep **30 frames as the default** until UP-Fall gives more data to confirm the 60-frame gain.

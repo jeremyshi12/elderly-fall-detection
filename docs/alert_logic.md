@@ -47,11 +47,11 @@ Plain text, for viewers without Mermaid:
 
 **End of clip (important on UR Fall).** UR Fall clips are 55–400 frames (1.8–13.3 s); fall clips average 3.3 s, shorter than the 10 s watch itself. When a clip ends during a watch, we assume the person stays as last seen: the last known window prediction is repeated until the watch would end, and the alert time is still candidate + 10 s. **All 34 state-machine alerts on UR Fall needed this extrapolation.** So on this data, the vote at the end of the watch effectively asks "what was the last thing the classifier saw?". The part of the logic that UR Fall really tests is the **recovery cancel** (26 ADL candidates cancelled). A long-recording dataset is needed to test the full 10 s watch.
 
-## Event-Level Evaluation (UR Fall, 30 fall + 40 ADL clips)
+## Event-Level Evaluation: Offline Replay (UR Fall, 30 fall + 40 ADL clips)
 
-Window predictions are the tuned MLP's **out-of-fold** predictions from Step 3C: every window is scored by a model that never saw its clip. `models/best_model.joblib` was fit on all UR Fall windows, so running it here would score its own training data.
+**These are offline-replay results on recorded clips, not measurements of the live app.** The state machine (and CLIP) are replayed over window predictions of the 70 recorded UR Fall clips. Window predictions are the tuned MLP's **out-of-fold** predictions from Step 3C: every window is scored by a model that never saw its clip. `models/best_model.joblib` was fit on all UR Fall windows, so running it here would score its own training data.
 
-| Method | Fall clips with an alert (of 30) | **ADL clips with a false alert (of 40)** | Total false alerts | Median alert delay after fall onset |
+| Method (offline replay) | Fall clips with an alert (of 30) | **ADL clips with a false alert (of 40)** | Total false alerts | Median alert delay after fall onset (simulated under the end-of-clip rule) |
 | --- | --- | --- | --- | --- |
 | Naive: every fall window is an alert | 29 | **27** | 93 | 0.2 s (10 clips alert *before* the fall starts) |
 | State machine | 27 | **7** | 7 | 10.2 s (9.1–11.4) |
@@ -59,7 +59,7 @@ Window predictions are the tuned MLP's **out-of-fold** predictions from Step 3C:
 
 Fall onset is the first frame that UR Fall's own annotation marks as "falling"; it is used only for timing.
 
-**Headline: ADL clips with a false alert fall from 27 to 7 with the state machine** (−74%), and to **5 with the CLIP veto**. Total false alerts drop from 93 to 5. The cost is 2 fall clips (29 → 27), all from the state machine; CLIP loses no falls. The delay of about 10 s is by design: the watch waits to confirm that the person stays down.
+**Headline: ADL clips with a false alert fall from 27 to 7 with the state machine** (−74%), and to **5 with the CLIP veto**. Total false alerts drop from 93 to 5. The cost is 2 fall clips (29 → 27), all from the state machine; CLIP loses no falls. The delay of about 10 s is by design: the watch waits to confirm that the person stays down. In this offline replay it is a **simulated delay** — the replayed state machine holds its watch over recorded windows, so 10.2 s is the simulated alert time in the replay under the end-of-clip rule (every UR Fall alert fired after its clip had ended, see above), not a measured end-to-end latency of the live app.
 
 - **Naive is too eager:** 10 of its 29 detected falls alert *before* the fall begins (as early as 2.4 s before), because pre-fall walking windows are sometimes called falls (error-analysis pattern 1).
 - **Falls the state machine misses:**

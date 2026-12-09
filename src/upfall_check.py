@@ -1,6 +1,4 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
-# See ATTRIBUTION.md.
+# AI attribution: Initial implementation generated with Claude Code. See ATTRIBUTION.md.
 """External check: run models/best_model.joblib (trained on UR Fall only) on UP-Fall.
 
 Uses the UP-Fall trials src/fetch_upfall.py has extracted (18-frame windows,

@@ -1,6 +1,4 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
-# See ATTRIBUTION.md.
+# AI attribution: Initial implementation generated with Claude Code. See ATTRIBUTION.md.
 """CLIP zero-shot verification of fall candidates (Step 3D Part C).
 
 CLIP (HuggingFace transformers CLIPModel + CLIPProcessor, openai/clip-vit-base-patch32)

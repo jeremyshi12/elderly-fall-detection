@@ -1,7 +1,5 @@
-# AI attribution: This script was written with Claude Code (Anthropic), based on
-# task instructions from the project author. Reviewed and run by the author.
-# See ATTRIBUTION.md.
-"""Step 3C Part E: error analysis of the tuned winner's out-of-fold predictions.
+# AI attribution: Initial implementation generated with Claude Code. See ATTRIBUTION.md.
+"""Analyze false alarms and missed falls in the tuned winner's out-of-fold predictions.
 
 Reads results/winner_oof_predictions.csv (from src/train_models.py) and lists
 every false negative and false positive window. For falls it also reports where
