@@ -70,7 +70,7 @@ More detail:
 
 ## Video Links
 
-- Demo video: _TODO (Jeremy): add the link after recording._
+- [Demo video](https://www.youtube.com/watch?v=5JJJsdG8W9o)
 - Technical walkthrough: _TODO (Jeremy): add the link after recording._
 
 ## Evaluation
